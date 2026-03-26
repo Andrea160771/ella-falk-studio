@@ -1,0 +1,1984 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Ella Falk – Creator Studio</title>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%23a47148'/%3E%3Ctext y='.9em' font-size='72' x='12' fill='white'%3E%F0%9F%AA%B6%3C/text%3E%3C/svg%3E">
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@300;400;500;600;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,300&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<style>
+:root {
+  --brand: #a47148;
+  --brand-light: #faf1e0;
+  --brand-dark: #7a5234;
+  --brand-accent: #cea764;
+  --brand-green: #6a9d7c;
+  --brand-terra: #d77a61;
+  --bg: #faf8f2;
+  --surface: #FFFFFF;
+  --border: rgba(164,113,72,0.15);
+  --text: #3a2e24;
+  --muted: #7a6555;
+  --radius: 12px;
+  --shadow: 0 1px 3px rgba(58,46,36,0.06), 0 1px 2px rgba(58,46,36,0.04);
+  --shadow-md: 0 4px 16px rgba(58,46,36,0.08), 0 2px 6px rgba(58,46,36,0.04);
+  --shadow-lg: 0 12px 40px rgba(58,46,36,0.14);
+}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;line-height:1.6;}
+h1,h2,h3,h4{font-family:'Sora',sans-serif;}
+button{font-family:'DM Sans',sans-serif;cursor:pointer;}
+input,textarea,select{font-family:'DM Sans',sans-serif;}
+
+/* ── AUTH SCREEN ── */
+#auth-screen{display:flex;min-height:100vh;align-items:center;justify-content:center;background:linear-gradient(135deg,#3a2e24 0%,#6b5744 40%,#a47148 100%);position:relative;overflow:hidden;}
+#auth-screen::before{content:'';position:absolute;inset:0;background:url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23ffffff' fill-opacity='0.03'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");}
+.auth-card{background:#fff;border-radius:20px;padding:44px 40px;width:420px;max-width:95vw;box-shadow:var(--shadow-lg);position:relative;z-index:1;}
+.auth-logo{display:flex;align-items:center;gap:10px;justify-content:center;margin-bottom:32px;}
+.auth-logo-icon{width:40px;height:40px;background:var(--brand);border-radius:10px;display:flex;align-items:center;justify-content:center;color:#fff;font-family:'Sora',sans-serif;font-weight:800;font-size:20px;}
+.auth-logo-name{font-family:'Sora',sans-serif;font-size:22px;font-weight:700;color:var(--text);}
+.auth-tabs{display:flex;background:#f3f4f6;border-radius:10px;padding:4px;margin-bottom:28px;}
+.auth-tab{flex:1;padding:8px;text-align:center;border-radius:7px;font-size:14px;font-weight:500;cursor:pointer;color:var(--muted);transition:all .2s;}
+.auth-tab.active{background:#fff;color:var(--text);box-shadow:var(--shadow);}
+.form-group{margin-bottom:16px;}
+.form-label{display:block;font-size:13px;font-weight:500;margin-bottom:6px;color:#374151;}
+.form-input{width:100%;padding:10px 14px;border:1.5px solid #E5E7EB;border-radius:9px;font-size:14px;color:var(--text);outline:none;transition:border .2s;background:#fff;}
+.form-input:focus{border-color:var(--brand);}
+.btn-auth{width:100%;padding:12px;background:var(--brand);color:#fff;border:none;border-radius:9px;font-size:15px;font-weight:600;font-family:'Sora',sans-serif;cursor:pointer;transition:background .2s;margin-top:8px;}
+.btn-auth:hover{background:var(--brand-dark);}
+.auth-divider{text-align:center;color:var(--muted);font-size:13px;margin:20px 0;position:relative;}
+.auth-divider::before,.auth-divider::after{content:'';position:absolute;top:50%;width:42%;height:1px;background:#E5E7EB;}
+.auth-divider::before{left:0;} .auth-divider::after{right:0;}
+.btn-google{width:100%;padding:10px;border:1.5px solid #E5E7EB;border-radius:9px;font-size:14px;color:var(--text);background:#fff;display:flex;align-items:center;justify-content:center;gap:8px;transition:background .2s;}
+.btn-google:hover{background:#f9fafb;}
+.auth-note{text-align:center;font-size:12px;color:var(--muted);margin-top:16px;}
+
+/* ── APP LAYOUT ── */
+#app{display:none;min-height:100vh;}
+.sidebar{position:fixed;top:0;left:0;width:240px;height:100vh;background:#fff;border-right:1px solid var(--border);display:flex;flex-direction:column;z-index:100;}
+.sb-logo{padding:20px 20px 16px;display:flex;align-items:center;gap:9px;border-bottom:1px solid var(--border);}
+.sb-logo-icon{width:30px;height:30px;background:var(--brand);border-radius:7px;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:800;font-size:13px;font-family:'Sora',sans-serif;}
+.sb-logo-name{font-family:'Sora',sans-serif;font-weight:700;font-size:17px;}
+.sb-user{padding:12px 16px;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:9px;}
+.sb-avatar{width:34px;height:34px;border-radius:50%;background:#e8d8c4;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;color:#a47148;flex-shrink:0;}
+.sb-name{font-size:13px;font-weight:500;} .sb-email{font-size:11px;color:var(--muted);}
+.sb-nav{padding:10px 8px;flex:1;}
+.nav-item{display:flex;align-items:center;gap:9px;padding:8px 12px;border-radius:8px;font-size:13.5px;color:#4B5563;cursor:pointer;transition:all .15s;margin-bottom:1px;}
+.nav-item:hover{background:#f9fafb;} .nav-item.active{background:var(--brand-light);color:var(--brand);font-weight:500;}
+.nav-icon{font-size:15px;width:18px;text-align:center;} .nav-badge{background:var(--brand);color:#fff;font-size:10px;padding:1px 6px;border-radius:20px;margin-left:auto;}
+.main{margin-left:240px;min-height:100vh;padding:0;}
+
+/* ── STEPS ── */
+.step-page{display:none;padding:36px 40px;max-width:900px;}
+.step-page.active{display:block;}
+
+/* Hero */
+.hero-wrap{text-align:center;padding:50px 20px 36px;max-width:640px;margin:0 auto;}
+.hero-badge{display:inline-flex;align-items:center;gap:6px;background:var(--brand-light);color:var(--brand);font-size:12px;font-weight:600;padding:5px 12px;border-radius:20px;margin-bottom:20px;}
+.hero-wrap h1{font-size:38px;font-weight:800;line-height:1.15;margin-bottom:14px;letter-spacing:-0.5px;}
+.hero-wrap h1 em{font-style:normal;color:var(--brand);}
+.hero-wrap p{font-size:15px;color:var(--muted);line-height:1.6;margin-bottom:28px;}
+.input-card{background:#fff;border:1px solid var(--border);border-radius:16px;padding:20px;text-align:left;box-shadow:var(--shadow);}
+.input-card-header{display:flex;align-items:center;gap:8px;margin-bottom:10px;}
+.input-card-icon{width:26px;height:26px;background:var(--brand-light);border-radius:6px;display:flex;align-items:center;justify-content:center;font-size:13px;}
+.input-card-label{font-size:13px;font-weight:600;color:var(--text);}
+textarea.expertise{width:100%;border:1px solid #E5E7EB;border-radius:10px;padding:12px 14px;font-size:14px;resize:none;color:var(--text);line-height:1.55;outline:none;background:#FAFAFA;transition:border .2s;}
+textarea.expertise:focus{border-color:var(--brand);background:#fff;}
+.input-footer{display:flex;align-items:center;justify-content:space-between;margin-top:12px;flex-wrap:wrap;gap:8px;}
+.input-tags{display:flex;gap:6px;flex-wrap:wrap;}
+.tag{display:flex;align-items:center;gap:4px;font-size:11.5px;color:var(--muted);background:#f3f4f6;padding:4px 9px;border-radius:20px;}
+.how-section{margin-top:56px;}
+.how-section h2{font-size:24px;font-weight:700;text-align:center;margin-bottom:8px;}
+.how-sub{text-align:center;font-size:14px;color:var(--muted);margin-bottom:28px;}
+.how-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;}
+.how-card{background:#fff;border:1px solid var(--border);border-radius:var(--radius);padding:20px;box-shadow:var(--shadow);}
+.how-card-icon{width:36px;height:36px;background:var(--brand-light);border-radius:9px;display:flex;align-items:center;justify-content:center;font-size:17px;margin-bottom:12px;}
+.how-card h3{font-size:14px;font-weight:600;margin-bottom:6px;} .how-card p{font-size:12.5px;color:var(--muted);line-height:1.5;}
+
+/* Buttons */
+.btn{padding:10px 18px;border-radius:9px;font-size:14px;font-weight:500;border:none;cursor:pointer;display:inline-flex;align-items:center;gap:6px;transition:all .15s;white-space:nowrap;}
+.btn-primary{background:var(--brand);color:#fff;} .btn-primary:hover{background:var(--brand-dark);}
+.btn-primary:disabled{background:#9CA3AF;cursor:not-allowed;}
+.btn-outline{background:#fff;color:#374151;border:1px solid #D1D5DB;} .btn-outline:hover{background:#f9fafb;}
+.btn-ghost{background:transparent;color:var(--muted);border:1px solid var(--border);} .btn-ghost:hover{background:#f9fafb;}
+
+/* Page header */
+.ph-pill{display:inline-flex;align-items:center;background:var(--brand-light);color:var(--brand);font-size:12px;font-weight:600;padding:4px 12px;border-radius:20px;margin-bottom:14px;}
+.ph-title{font-size:26px;font-weight:700;margin-bottom:8px;line-height:1.3;letter-spacing:-0.3px;}
+.ph-sub{font-size:14px;color:var(--muted);}
+
+/* Name cards grid */
+.names-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:16px;}
+.name-card{background:#fff;border:1.5px solid #E5E7EB;border-radius:var(--radius);padding:18px;cursor:pointer;transition:all .15s;position:relative;}
+.name-card:hover{border-color:var(--brand);box-shadow:0 0 0 3px rgba(79,70,229,.07);}
+.name-card.selected{border-color:var(--brand);background:#FAFAFE;box-shadow:0 0 0 3px rgba(79,70,229,.09);}
+.nc-radio{width:18px;height:18px;border:1.5px solid #D1D5DB;border-radius:50%;margin-bottom:10px;display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+.name-card.selected .nc-radio{border-color:var(--brand);background:var(--brand);}
+.name-card.selected .nc-radio::after{content:'';width:6px;height:6px;background:#fff;border-radius:50%;}
+.nc-label{font-size:10px;color:var(--brand);font-weight:700;letter-spacing:.06em;text-transform:uppercase;margin-bottom:5px;}
+.nc-title{font-size:13.5px;font-weight:600;line-height:1.4;margin-bottom:5px;color:var(--text);}
+.nc-desc{font-size:12px;color:var(--muted);line-height:1.45;}
+.nc-more{font-size:11.5px;color:var(--brand);margin-top:7px;cursor:pointer;display:inline-flex;align-items:center;gap:3px;}
+.regen-row{display:flex;justify-content:center;margin-bottom:20px;}
+.regen-btn{display:flex;align-items:center;gap:6px;background:#fff;border:1px solid #D1D5DB;padding:8px 14px;border-radius:8px;font-size:13px;color:#4B5563;cursor:pointer;}
+.regen-btn:hover{background:#f9fafb;}
+.bar-row{display:flex;justify-content:flex-end;}
+
+/* Skeleton */
+.skeleton{background:linear-gradient(90deg,#f0f0f0 25%,#e8e8e8 50%,#f0f0f0 75%);background-size:200% 100%;animation:shimmer 1.5s infinite;border-radius:6px;}
+@keyframes shimmer{0%{background-position:200% 0}100%{background-position:-200% 0}}
+
+/* Progress page */
+.notice-box{border-radius:9px;padding:10px 14px;font-size:13px;display:flex;align-items:flex-start;gap:8px;margin-bottom:20px;}
+.notice-warn{background:#FFFBEB;border:1px solid #FDE68A;color:#92400E;}
+.notice-info{background:#EFF6FF;border:1px solid #BFDBFE;color:#1E40AF;}
+.progress-section{max-width:580px;}
+.prog-title{font-size:22px;font-weight:700;margin-bottom:8px;}
+.prog-sub{font-size:14px;color:var(--muted);margin-bottom:24px;line-height:1.6;}
+.prog-item{padding:12px 0;border-bottom:1px solid #f3f4f6;}
+.prog-item-row{display:flex;align-items:center;justify-content:space-between;}
+.prog-item-label{display:flex;align-items:center;gap:9px;font-size:14px;color:var(--text);}
+.prog-pct{font-size:13px;color:var(--brand);font-weight:500;}
+.prog-bar-wrap{height:3px;background:#f3f4f6;border-radius:3px;margin-top:7px;}
+.prog-bar-fill{height:3px;background:var(--brand);border-radius:3px;transition:width .4s ease;}
+.spinner-svg{width:18px;height:18px;flex-shrink:0;}
+
+/* Done page */
+.done-hero{display:flex;align-items:center;gap:10px;margin-bottom:16px;}
+.done-icon-circle{width:34px;height:34px;background:#D1FAE5;border-radius:50%;display:flex;align-items:center;justify-content:center;color:#065F46;font-size:17px;flex-shrink:0;}
+.product-result-card{background:#fff;border:1px solid var(--border);border-radius:14px;padding:20px;display:flex;gap:16px;margin-bottom:16px;box-shadow:var(--shadow);}
+.product-cover-wrap{width:88px;flex-shrink:0;}
+.product-cover-img{width:88px;height:110px;border-radius:9px;object-fit:cover;display:block;}
+.product-cover-placeholder{width:88px;height:110px;border-radius:9px;display:flex;align-items:center;justify-content:center;padding:10px;text-align:center;}
+.product-info h3{font-size:16px;font-weight:700;line-height:1.4;margin-bottom:6px;letter-spacing:-.2px;}
+.product-info p{font-size:13px;color:var(--muted);line-height:1.5;}
+.product-actions{display:flex;gap:8px;margin-top:14px;flex-wrap:wrap;}
+.warn-box2{background:#FFFBEB;border:1px solid #FDE68A;border-radius:9px;padding:12px 16px;font-size:13px;color:#92400E;display:flex;align-items:flex-start;gap:7px;}
+.info-box2{background:#EFF6FF;border:1px solid #BFDBFE;border-radius:9px;padding:12px 16px;font-size:13px;color:#1E40AF;display:flex;align-items:flex-start;gap:7px;margin-bottom:14px;}
+
+/* Stripe modal */
+.modal-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:1000;align-items:center;justify-content:center;}
+.modal-overlay.open{display:flex;}
+.modal{background:#fff;border-radius:16px;box-shadow:var(--shadow-lg);}
+.modal-close-btn{background:none;border:none;font-size:22px;cursor:pointer;color:#9CA3AF;line-height:1;}
+.modal-close-btn:hover{color:var(--text);}
+
+/* PDF Modal */
+#pdf-modal .modal{width:90%;max-width:700px;max-height:87vh;overflow:hidden;display:flex;flex-direction:column;}
+.modal-header{padding:16px 20px;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;align-items:center;}
+.modal-header h3{font-size:15px;font-weight:600;font-family:'Sora',sans-serif;}
+.modal-body{overflow-y:auto;padding:28px;flex:1;font-size:14px;line-height:1.75;color:#374151;}
+.modal-body h2{font-size:20px;font-weight:700;margin:24px 0 12px;color:var(--text);font-family:'Sora',sans-serif;}
+.modal-body h3{font-size:16px;font-weight:600;margin:18px 0 8px;font-family:'Sora',sans-serif;}
+.modal-body p{margin-bottom:10px;}
+.modal-body ul{padding-left:20px;margin-bottom:12px;}
+.modal-body li{margin-bottom:5px;}
+.tpl-box{background:#f8f7ff;border-left:3px solid var(--brand);border-radius:0 8px 8px 0;padding:14px 16px;font-size:13px;margin:12px 0;color:#374151;}
+.tpl-box strong{color:var(--brand);}
+
+/* Stripe checkout modal */
+#stripe-modal .modal{width:460px;max-width:96vw;padding:32px;}
+.stripe-logo-row{display:flex;justify-content:space-between;align-items:center;margin-bottom:24px;}
+.stripe-brand{font-family:'Sora',sans-serif;font-size:17px;font-weight:700;}
+.stripe-secure{display:flex;align-items:center;gap:4px;font-size:11.5px;color:var(--muted);}
+.stripe-product-row{display:flex;justify-content:space-between;align-items:flex-start;padding:14px;background:#f9fafb;border-radius:10px;margin-bottom:20px;border:1px solid var(--border);}
+.stripe-product-name{font-size:14px;font-weight:500;color:var(--text);}
+.stripe-product-sub{font-size:12px;color:var(--muted);margin-top:2px;}
+.stripe-price{font-size:20px;font-weight:700;font-family:'Sora',sans-serif;color:var(--brand);}
+.stripe-input-group{margin-bottom:14px;}
+.stripe-label{font-size:12px;font-weight:500;color:#374151;display:block;margin-bottom:5px;}
+.stripe-input{width:100%;padding:10px 13px;border:1.5px solid #E5E7EB;border-radius:8px;font-size:14px;color:var(--text);outline:none;background:#fff;}
+.stripe-input:focus{border-color:var(--brand);}
+.stripe-row{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
+.stripe-card-field{background:#f9fafb;border:1.5px solid #E5E7EB;border-radius:8px;padding:10px 13px;font-size:14px;color:#9CA3AF;display:flex;align-items:center;justify-content:space-between;}
+.stripe-card-icons{display:flex;gap:4px;}
+.card-icon{width:32px;height:20px;border-radius:3px;border:1px solid #E5E7EB;background:#fff;display:flex;align-items:center;justify-content:center;font-size:8px;font-weight:700;}
+.btn-pay{width:100%;padding:13px;background:var(--brand);color:#fff;border:none;border-radius:9px;font-size:15px;font-weight:600;font-family:'Sora',sans-serif;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px;transition:background .2s;margin-top:16px;}
+.btn-pay:hover{background:var(--brand-dark);}
+.stripe-note{text-align:center;font-size:11.5px;color:var(--muted);margin-top:12px;display:flex;align-items:center;justify-content:center;gap:4px;}
+
+/* Sales Page */
+#step-4 .sales-hero{background:linear-gradient(135deg,#3a2e24 0%,#a47148 100%);border-radius:16px;padding:40px;color:#fff;margin-bottom:24px;display:flex;gap:28px;align-items:flex-start;}
+.sales-hero-text h1{font-size:26px;font-weight:800;line-height:1.25;margin-bottom:10px;letter-spacing:-.3px;}
+.sales-hero-text p{font-size:14px;opacity:.85;line-height:1.6;margin-bottom:20px;}
+.sales-hero-cover{width:110px;flex-shrink:0;}
+.sales-hero-cover img,.sales-hero-cover .cover-ph{width:110px;height:138px;border-radius:10px;object-fit:cover;}
+.sales-hero-cover .cover-ph{display:flex;align-items:center;justify-content:center;background:rgba(255,255,255,.15);border-radius:10px;}
+.sales-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:24px;}
+.sales-stat{background:#fff;border:1px solid var(--border);border-radius:10px;padding:14px 16px;}
+.sales-stat-label{font-size:12px;color:var(--muted);margin-bottom:3px;}
+.sales-stat-val{font-size:20px;font-weight:700;font-family:'Sora',sans-serif;}
+.sales-content{background:#fff;border:1px solid var(--border);border-radius:12px;padding:24px;margin-bottom:16px;font-size:14px;line-height:1.7;color:#374151;}
+.sales-content h2{font-size:19px;font-weight:700;margin:20px 0 10px;font-family:'Sora',sans-serif;}
+.sales-content h3{font-size:15px;font-weight:600;margin:14px 0 7px;font-family:'Sora',sans-serif;}
+.sales-content p{margin-bottom:10px;}
+.sales-content ul{padding-left:20px;margin-bottom:10px;}
+.sales-content li{margin-bottom:4px;}
+.sales-content .tpl-box{background:#f8f7ff;border-left:3px solid var(--brand);border-radius:0 8px 8px 0;padding:14px 16px;font-size:13px;margin:12px 0;}
+.buy-bar{background:#fff;border:1px solid var(--border);border-radius:12px;padding:20px;display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;}
+.buy-price-block .buy-price{font-size:32px;font-weight:800;font-family:'Sora',sans-serif;color:var(--brand);}
+.buy-price-block .buy-sub{font-size:12px;color:var(--muted);}
+
+/* Toast */
+.toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%) translateY(100px);background:#111827;color:#fff;padding:10px 20px;border-radius:10px;font-size:13.5px;font-weight:500;z-index:9999;transition:transform .3s ease;}
+.toast.show{transform:translateX(-50%) translateY(0);}
+.toast.success::before{content:'✓ ';color:#34D399;}
+.toast.error::before{content:'✗ ';color:#F87171;}
+.toast.info::before{content:'ℹ ';color:#60A5FA;}
+
+/* Type big cards */
+.type-big-card{background:#fff;border:1.5px solid var(--border);border-radius:var(--radius);padding:20px;cursor:pointer;transition:all .18s;}
+.type-big-card:hover{border-color:var(--brand);box-shadow:0 0 0 3px rgba(164,113,72,.08);}
+.type-big-card.selected{border-color:var(--brand);background:var(--brand-light);box-shadow:0 0 0 3px rgba(164,113,72,.1);}
+.type-big-icon{width:44px;height:44px;border-radius:10px;display:flex;align-items:center;justify-content:center;margin-bottom:12px;}
+.type-big-card h3{font-size:14px;font-weight:700;margin-bottom:5px;color:var(--text);}
+.type-big-card p{font-size:12px;color:var(--muted);line-height:1.45;}
+
+/* Ideal für tags */
+.ideal-tag{background:#fff;border:1px solid var(--border);border-radius:9px;padding:10px 14px;font-size:13px;color:var(--text);text-align:center;}
+
+/* Saved products */
+.saved-product-card{background:#fff;border:1px solid var(--border);border-radius:var(--radius);padding:16px;display:flex;gap:14px;align-items:flex-start;margin-bottom:10px;box-shadow:var(--shadow);}
+.saved-cover-ph{width:52px;height:65px;border-radius:7px;flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:20px;}
+
+/* Legal pages */
+.legal-wrap{max-width:720px;}
+.legal-wrap h1{font-size:26px;font-weight:700;margin-bottom:6px;color:var(--text);}
+.legal-wrap .legal-sub{font-size:13px;color:var(--muted);margin-bottom:28px;padding-bottom:20px;border-bottom:1px solid var(--border);}
+.legal-section{margin-bottom:28px;}
+.legal-section h2{font-size:16px;font-weight:700;color:var(--text);margin-bottom:10px;display:flex;align-items:center;gap:8px;}
+.legal-section h2::before{content:'';display:inline-block;width:3px;height:16px;background:var(--brand);border-radius:2px;flex-shrink:0;}
+.legal-section p,.legal-section li{font-size:13.5px;color:var(--muted);line-height:1.75;margin-bottom:6px;}
+.legal-section ul{padding-left:18px;}
+.legal-section a{color:var(--brand);text-decoration:none;}
+.legal-section a:hover{text-decoration:underline;}
+.legal-box{background:#fff;border:1px solid var(--border);border-radius:var(--radius);padding:18px 20px;margin-bottom:8px;}
+.legal-contact{background:var(--brand-light);border:1px solid rgba(164,113,72,.2);border-radius:var(--radius);padding:18px 20px;margin-bottom:24px;font-size:13.5px;line-height:1.8;color:var(--text);}
+.legal-badge{display:inline-flex;align-items:center;gap:6px;background:rgba(106,157,124,.12);color:#2d6b4a;font-size:11px;font-weight:700;padding:4px 10px;border-radius:20px;margin-bottom:20px;border:1px solid rgba(106,157,124,.25);}
+.legal-tabs{display:flex;gap:8px;margin-bottom:28px;}
+.legal-tab{padding:8px 18px;border-radius:9px;font-size:13px;font-weight:600;cursor:pointer;border:1.5px solid var(--border);background:#fff;color:var(--muted);transition:all .15s;}
+.legal-tab.active{background:var(--brand);color:#fff;border-color:var(--brand);}
+
+/* Image generation status */
+.img-gen-status{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--muted);margin-top:6px;}
+.img-gen-dot{width:6px;height:6px;border-radius:50%;background:var(--brand);animation:pulse 1.2s infinite;}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.3}}
+
+/* Responsive */
+@media(max-width:768px){
+  .sidebar{display:none;} .main{margin-left:0;}
+  .step-page{padding:20px;}
+  .names-grid{grid-template-columns:1fr;}
+  .how-grid{grid-template-columns:1fr;}
+  #step-4 .sales-hero{flex-direction:column;}
+  .sales-stats{grid-template-columns:1fr 1fr;}
+}
+</style>
+</head>
+<body>
+
+<!-- ── AUTH ── -->
+<div id="auth-screen">
+  <div class="auth-card">
+    <div class="auth-logo">
+      <div class="auth-logo-icon">🪶</div>
+      <div class="auth-logo-name">Ella Falk</div>
+    </div>
+    <div class="auth-tabs">
+      <div class="auth-tab active" onclick="switchTab('login')">Anmelden</div>
+      <div class="auth-tab" onclick="switchTab('register')">Registrieren</div>
+    </div>
+    <div id="auth-form">
+      <div id="register-fields" style="display:none">
+        <div class="form-group">
+          <label class="form-label">Vollständiger Name</label>
+          <input class="form-input" id="reg-name" type="text" placeholder="Max Mustermann">
+        </div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">E-Mail-Adresse</label>
+        <input class="form-input" id="auth-email" type="email" placeholder="deine@email.de">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Passwort</label>
+        <input class="form-input" id="auth-password" type="password" placeholder="••••••••">
+      </div>
+      <div class="form-group" id="confirm-group" style="display:none">
+        <label class="form-label">Passwort bestätigen</label>
+        <input class="form-input" id="auth-confirm" type="password" placeholder="••••••••">
+      </div>
+      <button class="btn-auth" id="auth-btn" onclick="doAuth()">Anmelden</button>
+      <div class="auth-divider">oder</div>
+      <button class="btn-google" onclick="doGoogleAuth()">
+        <svg width="16" height="16" viewBox="0 0 48 48"><path fill="#FFC107" d="M43.6 20H24v8h11.3C33.7 33.1 29.3 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3 0 5.7 1.1 7.8 2.9l5.7-5.7C34.1 6.5 29.3 4 24 4 12.95 4 4 12.95 4 24s8.95 20 20 20c11 0 19.7-7.9 19.7-20 0-1.3-.1-2.7-.1-4z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.5 16 19 13 24 13c3 0 5.7 1.1 7.8 2.9l5.7-5.7C34.1 6.5 29.3 4 24 4 16.3 4 9.7 8.4 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-1.9 13.5-5l-6.2-5.2C29.5 35.6 26.9 36.5 24 36.5c-5.2 0-9.7-3-11.3-7.4l-6.5 5C9.5 40 16.3 44 24 44z"/><path fill="#1976D2" d="M43.6 20H24v8h11.3c-.8 2.2-2.2 4.1-4 5.5l6.2 5.2C41.3 35.5 44 30.1 44 24c0-1.3-.1-2.7-.4-4z"/></svg>
+        Mit Google fortfahren
+      </button>
+    </div>
+    <div class="auth-note" id="auth-note">Mit der Anmeldung stimmst du unseren Nutzungsbedingungen zu. 14 Tage kostenlos testen.</div>
+  </div>
+</div>
+
+<!-- ── APP ── -->
+<div id="app">
+  <div class="sidebar">
+    <div class="sb-logo">
+      <div class="sb-logo-icon" style="font-size:16px;">🪶</div>
+      <div class="sb-logo-name">Ella Falk Studio</div>
+    </div>
+    <div class="sb-user">
+      <div class="sb-avatar" id="sb-avatar-text">EF</div>
+      <div>
+        <div class="sb-name" id="sb-username">Ella Falk</div>
+        <div class="sb-email" id="sb-useremail">ella@ellafalk.de</div>
+      </div>
+    </div>
+    <div class="sb-nav">
+      <div class="nav-item active" onclick="showStep(0);setActiveNav(this)"><span class="nav-icon">🏠</span> Startseite</div>
+      <div class="nav-item" onclick="showLinks();setActiveNav(this)"><span class="nav-icon">🔗</span> Links</div>
+      <div class="nav-item" onclick="showSavedProducts();setActiveNav(this)"><span class="nav-icon">📦</span> Produkte</div>
+      <div class="nav-item" onclick="showEmailMarketing();setActiveNav(this)"><span class="nav-icon">📧</span> E-Mail Marketing <span class="nav-badge">PRO</span></div>
+      <div class="nav-item" onclick="showKunden();setActiveNav(this)"><span class="nav-icon">👥</span> Kunden</div>
+      <div class="nav-item" onclick="showTransaktionen();setActiveNav(this)"><span class="nav-icon">💳</span> Transaktionen</div>
+      <div style="margin-top:12px;padding-top:12px;border-top:1px solid var(--border);">
+        <div style="font-size:10px;font-weight:700;letter-spacing:.08em;color:var(--muted);padding:4px 12px 6px;text-transform:uppercase;">Mein Ökosystem</div>
+        <div class="nav-item"><span class="nav-icon">📖</span> Bücher & Geschichten</div>
+        <div class="nav-item"><span class="nav-icon">🎵</span> Songs & Kreativ-Labor</div>
+        <div class="nav-item"><span class="nav-icon">🗺️</span> Ideenwelt-Karte</div>
+      </div>
+      <div style="margin-top:auto;padding:12px 0 0;border-top:1px solid var(--border);">
+        <div class="nav-item" onclick="showLegal('impressum');setActiveNav(this)"><span class="nav-icon">📄</span> Impressum</div>
+        <div class="nav-item" onclick="showLegal('datenschutz');setActiveNav(this)"><span class="nav-icon">🔒</span> Datenschutz</div>
+        <div class="nav-item" onclick="doLogout()"><span class="nav-icon">🚪</span> Abmelden</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="main">
+
+    <!-- Step 0: Landing -->
+    <div class="step-page active" id="step-0">
+      <div class="hero-wrap">
+        <div class="hero-badge">🪶 Ella Falk · Creator Studio</div>
+        <h1>Dein digitales Produkt<br><em>in Sekunden</em> erstellt</h1>
+        <p>Erstelle E-Books, Workbooks, Checklisten und mehr – KI-generiert, sofort verkaufbar und perfekt für dein Ökosystem.</p>
+
+        <div class="input-card">
+          <div class="input-card-header">
+            <div class="input-card-icon">✏️</div>
+            <div class="input-card-label">Beschreibe deine Expertise</div>
+          </div>
+          <textarea class="expertise" id="expertise-input" rows="4" placeholder="Beispiel: Ich schreibe Fantasy-Bücher und helfe kreativen Menschen dabei, ihre eigenen Geschichten zu entwickeln. Meine Themen: Worldbuilding, Charakterentwicklung, Schreibroutinen und kreative Entfaltung."></textarea>
+          <div class="input-footer">
+            <div class="input-tags">
+              <button class="btn btn-outline" style="font-size:12px;padding:6px 12px;" onclick="fillExample('fantasy')">🪄 Fantasy-Autorin Beispiel</button>
+              <button class="btn btn-outline" style="font-size:12px;padding:6px 12px;" onclick="fillExample('creator')">🎵 Creator Beispiel</button>
+            </div>
+            <button class="btn btn-primary" onclick="startGeneration()">✨ Produkt jetzt generieren</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- 6 Produkttypen -->
+      <div style="margin-top:48px;">
+        <h2 style="font-size:22px;font-weight:700;text-align:center;margin-bottom:8px;">Welche Produkte kannst du erstellen?</h2>
+        <div class="how-sub">Wähle deinen Typ – die KI passt Struktur und Inhalt automatisch an</div>
+        <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:14px;" id="type-selector">
+          <div class="type-big-card selected" onclick="selectType('ratgeber',this)" data-type="ratgeber">
+            <div class="type-big-icon" style="background:var(--brand-light);">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="var(--brand)" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+            </div>
+            <h3>Ratgeber & Guides</h3>
+            <p>Schritt-für-Schritt Anleitungen zu deinem Spezialgebiet</p>
+          </div>
+          <div class="type-big-card" onclick="selectType('workbook',this)" data-type="workbook">
+            <div class="type-big-icon" style="background:var(--brand-light);">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="var(--brand)" stroke-width="2"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>
+            </div>
+            <h3>Workbooks & Vorlagen</h3>
+            <p>Praktische Arbeitsblätter und Templates für deine Community</p>
+          </div>
+          <div class="type-big-card" onclick="selectType('challenge',this)" data-type="challenge">
+            <div class="type-big-icon" style="background:var(--brand-light);">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="var(--brand)" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+            </div>
+            <h3>Challenges & Programme</h3>
+            <p>30-Tage-Challenges oder strukturierte Transformationsprogramme</p>
+          </div>
+          <div class="type-big-card" onclick="selectType('checklist',this)" data-type="checklist">
+            <div class="type-big-icon" style="background:var(--brand-light);">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="var(--brand)" stroke-width="2"><polyline points="23 6 13.5 15.5 8.5 10.5 1 18"/><polyline points="17 6 23 6 23 12"/></svg>
+            </div>
+            <h3>Checklisten & Frameworks</h3>
+            <p>Bewährte Systeme und Prozesse zum sofortigen Umsetzen</p>
+          </div>
+          <div class="type-big-card" onclick="selectType('masterclass',this)" data-type="masterclass">
+            <div class="type-big-icon" style="background:var(--brand-light);">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="var(--brand)" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M12 14c-5 0-9 2-9 4v2h18v-2c0-2-4-4-9-4z"/></svg>
+            </div>
+            <h3>Masterclasses & Deep Dives</h3>
+            <p>Umfassendes Expertenwissen zu spezifischen Themen</p>
+          </div>
+          <div class="type-big-card" onclick="selectType('rezepte',this)" data-type="rezepte">
+            <div class="type-big-icon" style="background:var(--brand-light);">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="var(--brand)" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+            </div>
+            <h3>Rezepte & Pläne</h3>
+            <p>Ernährungspläne, Trainingsroutinen oder Content-Kalender</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Ideal für -->
+      <div style="margin-top:48px;">
+        <div style="display:flex;align-items:center;gap:10px;margin-bottom:16px;">
+          <div style="width:28px;height:28px;background:var(--brand-light);border-radius:7px;display:flex;align-items:center;justify-content:center;">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--brand)" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+          </div>
+          <h2 style="font-size:18px;font-weight:700;">Ideal für</h2>
+        </div>
+        <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:10px;">
+          <div class="ideal-tag">Autorinnen & Schreibende</div>
+          <div class="ideal-tag">Coaches & Berater</div>
+          <div class="ideal-tag">Content Creator</div>
+          <div class="ideal-tag">Designer & Kreative</div>
+          <div class="ideal-tag">Musik- & Kunstschaffende</div>
+          <div class="ideal-tag">Finanz- & Business Coaches</div>
+        </div>
+      </div>
+
+      <div class="how-section">
+        <h2>So einfach funktioniert's</h2>
+        <div class="how-sub">In nur 3 Schritten zu deinem eigenen digitalen Produkt!</div>
+        <div class="how-grid">
+          <div class="how-card"><div class="how-card-icon">💡</div><h3>Expertise eingeben</h3><p>Beschreibe kurz, wer du bist und welche Themen dein Publikum bewegen.</p></div>
+          <div class="how-card"><div class="how-card-icon">🤖</div><h3>KI erstellt dein Produkt</h3><p>Die KI generiert ein vollständiges digitales PDF-Produkt inkl. Produktbild.</p></div>
+          <div class="how-card"><div class="how-card-icon">💸</div><h3>Verkaufen oder verschenken</h3><p>Teile den Link, verkaufe dein Produkt oder setze es als Freebie / Lead-Magnet ein.</p></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Step 1: Name Selection -->
+    <div class="step-page" id="step-1">
+      <div style="margin-bottom:28px;">
+        <div class="ph-pill">Schritt 2: Produktnamen auswählen</div>
+        <div class="ph-title">Welcher Produktname gefällt dir am besten?</div>
+        <div class="ph-sub">Unsere KI erstellt E-Book/Guide Produktnamen. Wenn keiner passt, einfach neu generieren.</div>
+      </div>
+      <div class="names-grid" id="names-grid"></div>
+      <div class="regen-row">
+        <button class="regen-btn" onclick="regenerateNames()">↻ Neue Namen generieren</button>
+      </div>
+      <div class="bar-row">
+        <button class="btn btn-primary" id="select-name-btn" onclick="selectName()" disabled>Weiter →</button>
+      </div>
+    </div>
+
+    <!-- Step 2: Generating -->
+    <div class="step-page" id="step-2">
+      <div class="notice-box notice-warn">
+        <span>⚠️</span> Bitte Seite nicht wechseln / schließen. Das kann ein paar Minuten dauern.
+      </div>
+      <div class="progress-section">
+        <div class="prog-title">🤖 Alfi erstellt dein Produkt</div>
+        <div class="prog-sub">Alfi ist deine KI-Assistenz, die für dich ein umfassendes Download-Produkt inklusive Produktbild erstellt. Wir richten das Produkt auch direkt als alfima Produkt ein!</div>
+        <div id="progress-items"></div>
+      </div>
+    </div>
+
+    <!-- Step 3: Done -->
+    <div class="step-page" id="step-3">
+      <div class="done-hero">
+        <div class="done-icon-circle">✓</div>
+        <h1 style="font-size:24px;font-weight:800;letter-spacing:-.3px;">Fertig!</h1>
+      </div>
+      <p style="font-size:14px;color:var(--muted);margin-bottom:16px;line-height:1.6;">Dein digitales Produkt wurde erfolgreich erstellt! Alfi hat für dich ein PDF-Produkt mit Produktbild erstellt und direkt in alfima eingerichtet.</p>
+      <div class="info-box2"><span>ℹ️</span> Bitte lies dir alles durch, bevor du diese Seite verlässt – sie ist danach nicht mehr erreichbar.</div>
+      <div class="product-result-card">
+        <div class="product-cover-wrap">
+          <img id="product-cover-img" src="" alt="" style="display:none;width:88px;height:110px;border-radius:9px;object-fit:cover;">
+          <div class="product-cover-placeholder" id="product-cover-ph" style="width:88px;height:110px;background:linear-gradient(135deg,#3a2e24,#cea764);border-radius:9px;display:flex;align-items:center;justify-content:center;padding:8px;text-align:center;">
+            <div style="color:#fff;font-size:9px;font-weight:700;line-height:1.3;" id="cover-title-text">PRODUKT</div>
+          </div>
+          <div class="img-gen-status" id="img-gen-status" style="display:none;">
+            <div class="img-gen-dot"></div><span>Bild wird generiert…</span>
+          </div>
+        </div>
+        <div class="product-info">
+          <h3 id="final-title">Dein digitales Produkt</h3>
+          <p id="final-desc">Produktbeschreibung erscheint hier…</p>
+          <div class="product-actions">
+            <button class="btn btn-outline" onclick="previewCurrentProduct()">📄 PDF Vorschau</button>
+            <button class="btn btn-outline" onclick="downloadPDF()">📥 PDF herunterladen</button>
+            <button class="btn btn-outline" onclick="downloadDOCX()">📝 DOCX herunterladen</button>
+            <button class="btn btn-primary" onclick="showSalesPage()">👁 Produkt anzeigen</button>
+          </div>
+        </div>
+      </div>
+      <div class="warn-box2"><span>⚠️</span> Die bearbeitbare DOCX-Datei ist nur auf dieser Seite verfügbar. Lade sie jetzt herunter, bevor du die Seite schließt.</div>
+    </div>
+
+    <!-- Step 4: Sales Page -->
+    <div class="step-page" id="step-4">
+      <div id="step-4 .sales-hero" class="sales-hero">
+        <div class="sales-hero-text">
+          <h1 id="sp-title">Produktname</h1>
+          <p id="sp-desc">Produktbeschreibung</p>
+          <button class="btn btn-primary" style="background:#fff;color:var(--brand);" onclick="openStripe()">🛒 Jetzt kaufen – € 27</button>
+        </div>
+        <div class="sales-hero-cover">
+          <img id="sp-cover-img" src="" alt="" style="display:none;">
+          <div class="cover-ph" id="sp-cover-ph" style="width:110px;height:138px;background:rgba(255,255,255,.15);border-radius:10px;display:flex;align-items:center;justify-content:center;padding:10px;text-align:center;">
+            <div style="color:#fff;font-size:10px;font-weight:700;line-height:1.3;" id="sp-cover-text">PRODUKT</div>
+          </div>
+        </div>
+      </div>
+      <div class="sales-stats">
+        <div class="sales-stat"><div class="sales-stat-label">Preis</div><div class="sales-stat-val" style="color:var(--brand)">€ 27</div></div>
+        <div class="sales-stat"><div class="sales-stat-label">Format</div><div class="sales-stat-val" style="font-size:15px;">PDF Download</div></div>
+        <div class="sales-stat"><div class="sales-stat-label">Status</div><div class="sales-stat-val" style="font-size:15px;color:#065F46;">✓ Aktiv</div></div>
+      </div>
+      <div class="sales-content" id="sp-content"></div>
+      <div class="buy-bar">
+        <div class="buy-price-block">
+          <div class="buy-price">€ 27</div>
+          <div class="buy-sub">Einmalige Zahlung · Sofortiger Download</div>
+        </div>
+        <div style="display:flex;gap:10px;flex-wrap:wrap;">
+          <button class="btn btn-outline" onclick="copyLink()">🔗 Link kopieren</button>
+          <button class="btn btn-outline" onclick="goBack()">← Zurück</button>
+          <button class="btn btn-primary" onclick="openStripe()">🛒 Jetzt kaufen – € 27</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Step 5: Saved Products -->
+    <div class="step-page" id="step-5">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:24px;flex-wrap:wrap;gap:12px;">
+        <div>
+          <div class="ph-title">Meine Produkte</div>
+          <div class="ph-sub">Alle gespeicherten Produkte – auch nach dem Reload verfügbar.</div>
+        </div>
+        <button class="btn btn-primary" onclick="showStep(0)">✨ Neues Produkt erstellen</button>
+      </div>
+      <div id="saved-products-list"></div>
+    </div>
+
+    <!-- Step 6: Legal (Impressum / Datenschutz) -->
+    <div class="step-page" id="step-6">
+      <div id="legal-content"></div>
+    </div>
+
+    <!-- Step 7: Links -->
+    <div class="step-page" id="step-7">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:24px;flex-wrap:wrap;gap:12px;">
+        <div><div class="ph-title">Links & Seiten</div><div class="ph-sub">Dein persönlicher Link-Hub für alle Produkte und Inhalte.</div></div>
+        <button class="btn btn-primary" onclick="showStep(0)">+ Produkt erstellen</button>
+      </div>
+      <div id="links-list"></div>
+    </div>
+
+    <!-- Step 8: Email Marketing -->
+    <div class="step-page" id="step-8">
+      <div style="margin-bottom:28px;">
+        <div class="ph-title">E-Mail Marketing</div>
+        <div class="ph-sub">Baue deine E-Mail-Liste auf und versende automatisierte Sequenzen.</div>
+      </div>
+      <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-bottom:28px;">
+        <div style="background:#fff;border:1px solid var(--border);border-radius:var(--radius);padding:20px;text-align:center;">
+          <div style="font-size:28px;font-weight:800;color:var(--brand);margin-bottom:4px;" id="email-sub-count">0</div>
+          <div style="font-size:12px;color:var(--muted);">Abonnenten</div>
+        </div>
+        <div style="background:#fff;border:1px solid var(--border);border-radius:var(--radius);padding:20px;text-align:center;">
+          <div style="font-size:28px;font-weight:800;color:var(--brand-green);margin-bottom:4px;">–</div>
+          <div style="font-size:12px;color:var(--muted);">Öffnungsrate</div>
+        </div>
+        <div style="background:#fff;border:1px solid var(--border);border-radius:var(--radius);padding:20px;text-align:center;">
+          <div style="font-size:28px;font-weight:800;color:var(--brand-terra);margin-bottom:4px;">–</div>
+          <div style="font-size:12px;color:var(--muted);">Kampagnen</div>
+        </div>
+      </div>
+      <div style="background:#fff;border:1.5px dashed var(--border);border-radius:var(--radius);padding:40px;text-align:center;">
+        <div style="font-size:40px;margin-bottom:12px;">📧</div>
+        <h3 style="font-size:16px;font-weight:700;margin-bottom:8px;">E-Mail Marketing – PRO Feature</h3>
+        <p style="font-size:13px;color:var(--muted);margin-bottom:20px;max-width:380px;margin-left:auto;margin-right:auto;">Baue deine Liste auf, erstelle automatisierte Willkommenssequenzen und versende Newsletter direkt aus dem Studio.</p>
+        <div style="display:inline-flex;gap:10px;flex-wrap:wrap;justify-content:center;">
+          <button class="btn btn-primary">PRO freischalten</button>
+          <button class="btn btn-outline" onclick="showStep(0)">Produkt erstellen</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Step 9: Kunden -->
+    <div class="step-page" id="step-9">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:24px;flex-wrap:wrap;gap:12px;">
+        <div><div class="ph-title">Kunden</div><div class="ph-sub">Alle Käufer deiner digitalen Produkte im Überblick.</div></div>
+      </div>
+      <div id="kunden-list"></div>
+    </div>
+
+    <!-- Step 10: Transaktionen -->
+    <div class="step-page" id="step-10">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:24px;flex-wrap:wrap;gap:12px;">
+        <div><div class="ph-title">Transaktionen</div><div class="ph-sub">Alle Einnahmen und Zahlungen im Überblick.</div></div>
+      </div>
+      <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-bottom:24px;">
+        <div style="background:#fff;border:1px solid var(--border);border-radius:var(--radius);padding:20px;">
+          <div style="font-size:12px;color:var(--muted);margin-bottom:4px;">Gesamtumsatz</div>
+          <div style="font-size:26px;font-weight:800;color:var(--brand);" id="total-revenue">€ 0</div>
+        </div>
+        <div style="background:#fff;border:1px solid var(--border);border-radius:var(--radius);padding:20px;">
+          <div style="font-size:12px;color:var(--muted);margin-bottom:4px;">Verkäufe</div>
+          <div style="font-size:26px;font-weight:800;color:var(--brand-green);" id="total-sales">0</div>
+        </div>
+        <div style="background:#fff;border:1px solid var(--border);border-radius:var(--radius);padding:20px;">
+          <div style="font-size:12px;color:var(--muted);margin-bottom:4px;">Diesen Monat</div>
+          <div style="font-size:26px;font-weight:800;color:var(--brand-terra);" id="monthly-revenue">€ 0</div>
+        </div>
+      </div>
+      <div id="transactions-list"></div>
+    </div>
+
+  </div><!-- /main -->
+
+  <!-- Edit Product Modal -->
+  <div class="modal-overlay" id="edit-modal">
+    <div class="modal" style="width:580px;max-width:96vw;max-height:88vh;overflow:hidden;display:flex;flex-direction:column;">
+      <div class="modal-header">
+        <h3>Produkt bearbeiten</h3>
+        <button class="modal-close-btn" onclick="closeEditModal()">×</button>
+      </div>
+      <div style="overflow-y:auto;padding:24px;flex:1;">
+        <div class="form-group" style="margin-bottom:16px;">
+          <label style="font-size:12px;font-weight:700;color:var(--muted);display:block;margin-bottom:6px;letter-spacing:.04em;text-transform:uppercase;">Titel</label>
+          <input id="edit-title" type="text" style="width:100%;padding:10px 13px;border:1.5px solid var(--sand);border-radius:9px;font-size:14px;outline:none;background:#fff;color:var(--text);">
+        </div>
+        <div class="form-group" style="margin-bottom:16px;">
+          <label style="font-size:12px;font-weight:700;color:var(--muted);display:block;margin-bottom:6px;letter-spacing:.04em;text-transform:uppercase;">Beschreibung</label>
+          <textarea id="edit-desc" rows="3" style="width:100%;padding:10px 13px;border:1.5px solid var(--sand);border-radius:9px;font-size:14px;outline:none;resize:none;background:#fff;color:var(--text);"></textarea>
+        </div>
+        <div class="form-group" style="margin-bottom:16px;">
+          <label style="font-size:12px;font-weight:700;color:var(--muted);display:block;margin-bottom:6px;letter-spacing:.04em;text-transform:uppercase;">Inhalt (HTML)</label>
+          <textarea id="edit-content" rows="14" style="width:100%;padding:10px 13px;border:1.5px solid var(--sand);border-radius:9px;font-size:12px;outline:none;resize:vertical;background:#fff;color:var(--text);font-family:monospace;line-height:1.5;"></textarea>
+        </div>
+        <div style="display:flex;gap:10px;flex-wrap:wrap;">
+          <button class="btn btn-primary" onclick="saveEditModal()">Änderungen speichern</button>
+          <button class="btn btn-outline" onclick="closeEditModal()">Abbrechen</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div><!-- /app -->
+
+<!-- PDF Preview Modal -->
+<div class="modal-overlay" id="pdf-modal">
+  <div class="modal">
+    <div class="modal-header">
+      <h3 id="pdf-modal-title">PDF Vorschau</h3>
+      <button class="modal-close-btn" onclick="closePdfModal()">×</button>
+    </div>
+    <div class="modal-body" id="pdf-modal-content"></div>
+  </div>
+</div>
+
+<!-- Stripe Modal -->
+<div class="modal-overlay" id="stripe-modal">
+  <div class="modal" style="width:460px;max-width:96vw;padding:32px;">
+    <div class="stripe-logo-row">
+      <div class="stripe-brand">Bezahlen</div>
+      <div style="display:flex;align-items:center;gap:12px;">
+        <div class="stripe-secure">🔒 Sichere Zahlung</div>
+        <button class="modal-close-btn" onclick="closeStripe()">×</button>
+      </div>
+    </div>
+    <div class="stripe-product-row">
+      <div>
+        <div class="stripe-product-name" id="stripe-product-name">Produktname</div>
+        <div class="stripe-product-sub">PDF Download · Sofortiger Zugang</div>
+      </div>
+      <div class="stripe-price">€ 27</div>
+    </div>
+    <div class="stripe-input-group">
+      <label class="stripe-label">E-Mail-Adresse</label>
+      <input class="stripe-input" type="email" id="buyer-email" placeholder="kunde@email.de">
+    </div>
+    <div class="stripe-input-group">
+      <label class="stripe-label">Vollständiger Name</label>
+      <input class="stripe-input" type="text" id="buyer-name" placeholder="Max Mustermann">
+    </div>
+    <div class="stripe-input-group">
+      <label class="stripe-label">Kartennummer</label>
+      <div class="stripe-card-field">
+        <span id="card-number-display">1234  5678  9012  3456</span>
+        <div class="stripe-card-icons">
+          <div class="card-icon" style="color:#1A1F71;">VISA</div>
+          <div class="card-icon" style="color:#EB001B;">MC</div>
+        </div>
+      </div>
+    </div>
+    <div class="stripe-row">
+      <div class="stripe-input-group">
+        <label class="stripe-label">Ablaufdatum</label>
+        <div class="stripe-card-field"><span>MM / JJ</span></div>
+      </div>
+      <div class="stripe-input-group">
+        <label class="stripe-label">CVC</label>
+        <div class="stripe-card-field"><span>•••</span></div>
+      </div>
+    </div>
+    <button class="btn-pay" onclick="processPayment()">
+      <span id="pay-btn-text">🔒 Jetzt bezahlen – € 27</span>
+    </button>
+    <div class="stripe-note">🔒 Verschlüsselt und sicher übertragen via Stripe</div>
+  </div>
+</div>
+
+<!-- Google Account Picker -->
+<div id="google-picker" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:2000;align-items:center;justify-content:center;">
+  <div style="background:#fff;border-radius:16px;padding:28px;width:360px;max-width:95vw;box-shadow:0 20px 60px rgba(0,0,0,.2);">
+    <div style="display:flex;align-items:center;gap:10px;margin-bottom:20px;">
+      <svg width="20" height="20" viewBox="0 0 48 48"><path fill="#FFC107" d="M43.6 20H24v8h11.3C33.7 33.1 29.3 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3 0 5.7 1.1 7.8 2.9l5.7-5.7C34.1 6.5 29.3 4 24 4 12.95 4 4 12.95 4 24s8.95 20 20 20c11 0 19.7-7.9 19.7-20 0-1.3-.1-2.7-.1-4z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.5 16 19 13 24 13c3 0 5.7 1.1 7.8 2.9l5.7-5.7C34.1 6.5 29.3 4 24 4 16.3 4 9.7 8.4 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-1.9 13.5-5l-6.2-5.2C29.5 35.6 26.9 36.5 24 36.5c-5.2 0-9.7-3-11.3-7.4l-6.5 5C9.5 40 16.3 44 24 44z"/><path fill="#1976D2" d="M43.6 20H24v8h11.3c-.8 2.2-2.2 4.1-4 5.5l6.2 5.2C41.3 35.5 44 30.1 44 24c0-1.3-.1-2.7-.4-4z"/></svg>
+      <h3 style="font-size:16px;font-weight:700;font-family:'Sora',sans-serif;">Google-Konto wählen</h3>
+    </div>
+    <p style="font-size:12px;color:#888;margin-bottom:16px;">Wähle das Konto, mit dem du dich anmelden möchtest, oder gib ein neues ein.</p>
+    <div style="margin-bottom:12px;">
+      <div onclick="selectGoogleAccount('Ella Falk','kontakt.ellafalk@gmail.com')" style="display:flex;align-items:center;gap:12px;padding:12px;border:1px solid #e5e7eb;border-radius:10px;cursor:pointer;transition:background .15s;" onmouseover="this.style.background='#f9fafb'" onmouseout="this.style.background='#fff'">
+        <div style="width:38px;height:38px;border-radius:50%;background:linear-gradient(135deg,#a47148,#cea764);display:flex;align-items:center;justify-content:center;color:#fff;font-weight:700;font-size:14px;">EF</div>
+        <div><div style="font-size:14px;font-weight:600;">Ella Falk</div><div style="font-size:12px;color:#888;">kontakt.ellafalk@gmail.com</div></div>
+      </div>
+    </div>
+    <div style="margin-bottom:16px;">
+      <input id="google-custom-name" type="text" placeholder="Name" style="width:100%;padding:9px 12px;border:1.5px solid #e5e7eb;border-radius:8px;font-size:13px;margin-bottom:8px;outline:none;">
+      <input id="google-custom-email" type="email" placeholder="E-Mail-Adresse (@gmail.com)" style="width:100%;padding:9px 12px;border:1.5px solid #e5e7eb;border-radius:8px;font-size:13px;outline:none;">
+    </div>
+    <div style="display:flex;gap:8px;">
+      <button onclick="document.getElementById('google-picker').style.display='none'" style="flex:1;padding:9px;border:1px solid #e5e7eb;border-radius:8px;font-size:13px;cursor:pointer;background:#fff;">Abbrechen</button>
+      <button onclick="const n=document.getElementById('google-custom-name').value.trim();const e=document.getElementById('google-custom-email').value.trim();if(n&&e){selectGoogleAccount(n,e)}else{selectGoogleAccount('Ella Falk','kontakt.ellafalk@gmail.com')}" style="flex:1;padding:9px;background:#a47148;color:#fff;border:none;border-radius:8px;font-size:13px;font-weight:600;cursor:pointer;">Anmelden</button>
+    </div>
+  </div>
+</div>
+
+<!-- Toast -->
+<div class="toast" id="toast"></div>
+
+<script>
+// ── STATE ──
+const TYPES = {
+  ratgeber:   { label:'Ratgeber & Guide',        icon:'📖', prompt:'strukturierten Ratgeber/Guide mit Einleitung, Inhaltsverzeichnis (6 Kapitel), erstem Kapitel mit Inhalt und einer Vorlage' },
+  workbook:   { label:'Workbook & Vorlagen',      icon:'📝', prompt:'Workbook mit Einleitung, 5 Übungsmodulen mit Reflexionsfragen, Aufgaben und Platz für Notizen' },
+  challenge:  { label:'Challenge & Programm',     icon:'📅', prompt:'30-Tage-Challenge-Guide mit Einleitung, Tagesplan-Struktur, 4 Wochenphasen mit je 5-7 Aufgaben und Reflexionsfragen' },
+  checklist:  { label:'Checkliste & Framework',   icon:'✅', prompt:'Checkliste mit Einleitung, 4 Kategorien mit je 6-8 konkreten Checkpunkten als ☐-Liste und einem Bonus-Framework' },
+  masterclass:{ label:'Masterclass & Deep Dive',  icon:'🎓', prompt:'tiefgehenden Masterclass-Guide mit Einleitung, 5 Lektionen mit Theorie, Praxisbeispielen und Übungsaufgaben' },
+  rezepte:    { label:'Rezepte & Pläne',          icon:'🗂️', prompt:'strukturierten Plan/Kalender mit Einleitung, 4 Wochen-Phasen mit konkreten Schritten, Checklisten und Vorlagen' }
+};
+
+let state = {
+  user: null,
+  expertise: '',
+  selectedType: 'ratgeber',
+  selectedName: null,
+  selectedDesc: null,
+  generatedContent: '',
+  generatedProducts: [],
+  productImageBase64: null,
+  productImageData: null,
+  isRegister: false
+};
+
+// ── LOCALSTORAGE ──
+function saveProducts(list) {
+  try { localStorage.setItem('ef_products', JSON.stringify(list)); } catch(e) {}
+}
+function loadProducts() {
+  try { return JSON.parse(localStorage.getItem('ef_products') || '[]'); } catch(e) { return []; }
+}
+let savedProducts = loadProducts();
+
+function selectType(type, el) {
+  state.selectedType = type;
+  document.querySelectorAll('.type-big-card').forEach(c => c.classList.remove('selected'));
+  el.classList.add('selected');
+}
+
+function fillExample(kind) {
+  const examples = {
+    fantasy: 'Ich bin Fantasy-Autorin und helfe kreativen Menschen dabei, ihre eigenen Geschichten zu entwickeln. Meine Themen: Worldbuilding, Charakterentwicklung, magische Systeme und Schreibroutinen für kreative Entfaltung.',
+    creator: 'Ich bin Content Creator und Musikerin. Ich helfe anderen Kreativen dabei, ihr Ökosystem aufzubauen: von Songs über digitale Produkte bis hin zu einer treuen Community auf Social Media.'
+  };
+  document.getElementById('expertise-input').value = examples[kind] || '';
+}
+
+// ── AUTH ──
+function switchTab(tab) {
+  state.isRegister = tab === 'register';
+  document.querySelectorAll('.auth-tab').forEach((t,i) => t.classList.toggle('active', (i===0 && tab==='login')||(i===1 && tab==='register')));
+  document.getElementById('register-fields').style.display = state.isRegister ? 'block' : 'none';
+  document.getElementById('confirm-group').style.display = state.isRegister ? 'block' : 'none';
+  document.getElementById('auth-btn').textContent = state.isRegister ? 'Konto erstellen' : 'Anmelden';
+  document.getElementById('auth-note').textContent = state.isRegister
+    ? 'Mit der Registrierung stimmst du unseren Nutzungsbedingungen zu. 14 Tage gratis.'
+    : 'Mit der Anmeldung stimmst du unseren Nutzungsbedingungen zu.';
+}
+
+function doAuth() {
+  const email = document.getElementById('auth-email').value.trim();
+  const pwd = document.getElementById('auth-password').value;
+  if (!email || !pwd) { showToast('Bitte alle Felder ausfüllen.', 'error'); return; }
+  if (state.isRegister) {
+    const name = document.getElementById('reg-name').value.trim() || email.split('@')[0];
+    const confirm = document.getElementById('auth-confirm').value;
+    if (pwd !== confirm) { showToast('Passwörter stimmen nicht überein.', 'error'); return; }
+    state.user = { name, email, initials: name.split(' ').map(p=>p[0]).join('').toUpperCase().substring(0,2) };
+    showToast('Konto erstellt! Willkommen bei alfima.', 'success');
+  } else {
+    const name = email.split('@')[0];
+    state.user = { name, email, initials: name.substring(0,2).toUpperCase() };
+    showToast('Erfolgreich angemeldet!', 'success');
+  }
+  loginSuccess();
+}
+
+function doGoogleAuth() {
+  // Show account picker modal
+  document.getElementById('google-picker').style.display = 'flex';
+}
+function selectGoogleAccount(name, email) {
+  document.getElementById('google-picker').style.display = 'none';
+  const initials = name.split(' ').map(p=>p[0]).join('').toUpperCase().substring(0,2);
+  state.user = { name, email, initials };
+  showToast('Mit Google angemeldet!', 'success');
+  loginSuccess();
+}
+
+function loginSuccess() {
+  document.getElementById('sb-username').textContent = state.user.name;
+  document.getElementById('sb-useremail').textContent = state.user.email;
+  document.getElementById('sb-avatar-text').textContent = state.user.initials;
+  document.getElementById('auth-screen').style.display = 'none';
+  document.getElementById('app').style.display = 'block';
+}
+
+function doLogout() {
+  state.user = null;
+  document.getElementById('auth-screen').style.display = 'flex';
+  document.getElementById('app').style.display = 'none';
+  showStep(0);
+}
+
+// ── STEPS ──
+function showStep(n) {
+  document.querySelectorAll('.step-page').forEach(s => s.classList.remove('active'));
+  document.getElementById('step-' + n).classList.add('active');
+}
+
+function startGeneration() {
+  const input = document.getElementById('expertise-input').value.trim();
+  if (!input) { showToast('Bitte beschreibe zuerst deine Expertise!', 'error'); return; }
+  state.expertise = input;
+  const t = TYPES[state.selectedType] || TYPES.ratgeber;
+  const titleEl = document.querySelector('#step-1 .ph-title');
+  if (titleEl) titleEl.textContent = 'Welcher Titel passt am besten fuer dein ' + t.label + '?';
+  showStep(1);
+  generateNames(input);
+}
+
+// ── NAME GENERATION ──
+async function generateNames(expertise) {
+  const grid = document.getElementById('names-grid');
+  grid.innerHTML = [0,1,2,3].map(() => `
+    <div class="name-card" style="pointer-events:none;">
+      <div class="skeleton" style="height:12px;width:70px;margin-bottom:10px;"></div>
+      <div class="skeleton" style="height:15px;margin-bottom:6px;"></div>
+      <div class="skeleton" style="height:12px;width:90%;margin-bottom:4px;"></div>
+      <div class="skeleton" style="height:12px;width:75%;"></div>
+    </div>`).join('');
+  document.getElementById('select-name-btn').disabled = true;
+
+  const t = TYPES[state.selectedType] || TYPES.ratgeber;
+
+  // Update subtitle to reflect actual type
+  const subEl = document.querySelector('#step-1 .ph-sub');
+  if (subEl) subEl.textContent = `Die KI schlägt 4 passende Titel für dein ${t.label} vor. Wenn keiner passt, einfach neu generieren.`;
+
+  try {
+    const res = await fetch("https://api.anthropic.com/v1/messages", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        model: "claude-sonnet-4-20250514", max_tokens: 1000,
+        messages: [{ role: "user", content: `Du bist Experte fuer digitale Produkte. Erstelle 4 kreative, verkaufsstarke Titel fuer ein "${t.label}" basierend auf dieser Expertise/diesem Thema: "${expertise}".
+
+WICHTIG: Die Titel muessen direkt zum Thema passen! Wenn jemand ein Rezeptbuch fuer Heiflufttritoese schreibt, dann schlage Rezeptbuch-Titel vor. Wenn jemand ueber Fantasy-Schreiben schreibt, schlage Fantasy-Titel vor. Immer 1:1 passend zum Thema.
+
+Antworte NUR mit JSON-Array ohne Markdown: [{"name":"Titel","desc":"Kurzbeschreibung max 20 Woerter"}]` }]
+      })
+    });
+    const data = await res.json();
+    let text = data.content.map(c => c.text||'').join('').replace(/```json|```/g,'').trim();
+    state.generatedProducts = JSON.parse(text);
+  } catch(e) {
+    // Type-aware fallbacks based on expertise keywords
+    const exp = expertise.toLowerCase();
+    const type = state.selectedType;
+    let fallbacks = [];
+
+    if (exp.includes('rezept') || exp.includes('koch') || exp.includes('essen') || exp.includes('fritoes') || exp.includes('ernaehr')) {
+      fallbacks = [
+        { name: `${expertise.substring(0,30).trim()} – Das Komplett-Kochbuch`, desc: "Alle Rezepte, die du brauchst – schnell, lecker und einfach nachzumachen." },
+        { name: `Schnell & Lecker: Die besten Rezepte fuer ${expertise.substring(0,25).trim()}`, desc: "Praxiserprobte Rezepte mit Schritt-fuer-Schritt-Anleitungen fuer jeden Tag." },
+        { name: `Das ${expertise.substring(0,20).trim()} Rezept-Buch: Proteinreich & Schnell`, desc: "Gesunde, proteinreiche Gerichte die in unter 30 Minuten fertig sind." },
+        { name: `Meal Prep Meister: ${expertise.substring(0,25).trim()} Rezepte fuer die ganze Woche`, desc: "Vorbereiten, sparen, geniessen – dein Wochenplan fuer gesunde Ernaehrung." }
+      ];
+    } else if (exp.includes('fantasy') || exp.includes('buch') || exp.includes('schreib') || exp.includes('story') || exp.includes('roman')) {
+      fallbacks = [
+        { name: "Von der Idee zum fertigen Roman: Der Fantasy-Schreibguide", desc: "Schritt fuer Schritt zur eigenen Geschichte – mit Worldbuilding und Charakteren." },
+        { name: "Worldbuilding Meisterklasse: Erschaffe deine eigene Welt", desc: "Lerne, wie du lebendige Fantasiewelten mit eigener Geschichte und Magie erschaffst." },
+        { name: "Charaktere die leben: Das Schreibhandbuch fuer Autoren", desc: "Entwickle unvergessliche Figuren und packende Plotlinien fuer deine Geschichte." },
+        { name: "Der Schreibfluss-Guide: Taeglich schreiben, schneller wachsen", desc: "Produktive Schreibroutinen und Techniken gegen den beruehmten Schreibblock." }
+      ];
+    } else if (exp.includes('fitness') || exp.includes('training') || exp.includes('sport') || exp.includes('abnehm')) {
+      fallbacks = [
+        { name: "Fit in 30 Tagen: Dein persoenliches Trainings-Programm", desc: "Strukturierter Trainingsplan der auch mit wenig Zeit maximale Ergebnisse liefert." },
+        { name: `${type === 'challenge' ? '30-Tage-Challenge' : 'Das Fitness-Handbuch'}: ${expertise.substring(0,25).trim()}`, desc: "Schritt-fuer-Schritt zu deinem Traumkoerper – mit Ernaehrung und Training." },
+        { name: "Ernaehrung & Training: Der ganzheitliche Gesundheitsguide", desc: "Verbinde Krafttraining und Ernaehrungswissen fuer nachhaltige Ergebnisse." },
+        { name: "Vom Einsteiger zum Athleten: Dein Transformations-Fahrplan", desc: "Bewiesene Methoden fuer messbare Erfolge ohne Plateaus oder Motivationstiefs." }
+      ];
+    } else {
+      // Generic but type-specific fallbacks
+      const typeLabel = t.label;
+      fallbacks = [
+        { name: `${expertise.substring(0,35).trim()}: Das komplette ${typeLabel}`, desc: "Alles was du wissen musst – praxisnah, umsetzbar und direkt anwendbar." },
+        { name: `Meistere ${expertise.substring(0,30).trim()}: Dein ${typeLabel}`, desc: "Von den Grundlagen bis zur Meisterschaft – strukturiert und Schritt fuer Schritt." },
+        { name: `Das ultimative ${typeLabel} zu ${expertise.substring(0,30).trim()}`, desc: "Expertenwissen kompakt aufbereitet – fuer sofortige Ergebnisse in der Praxis." },
+        { name: `${expertise.substring(0,25).trim()} – Praxisguide mit System`, desc: "Bewiesene Strategien und Frameworks die du sofort in deinem Alltag einsetzen kannst." }
+      ];
+    }
+    state.generatedProducts = fallbacks;
+  }
+  renderNames(state.generatedProducts);
+}
+
+function renderNames(products) {
+  const grid = document.getElementById('names-grid');
+  grid.innerHTML = products.map((p, i) => `
+    <div class="name-card" id="nc-${i}" onclick="selectCard(${i})">
+      <div class="nc-radio"></div>
+      <div class="nc-label">Produktname</div>
+      <div class="nc-title">»${escH(p.name)}«</div>
+      <div class="nc-desc">${escH(p.desc)}</div>
+      <span class="nc-more">Beschreibung lesen ▼</span>
+    </div>`).join('');
+}
+
+function selectCard(i) {
+  document.querySelectorAll('.name-card').forEach(c => c.classList.remove('selected'));
+  document.getElementById('nc-' + i).classList.add('selected');
+  state.selectedName = state.generatedProducts[i].name;
+  state.selectedDesc = state.generatedProducts[i].desc;
+  document.getElementById('select-name-btn').disabled = false;
+}
+
+function regenerateNames() { generateNames(state.expertise); }
+
+function selectName() {
+  if (!state.selectedName) return;
+  showStep(2);
+  runProgress();
+}
+
+// ── PROGRESS ──
+const PROG_STEPS = [
+  { label: 'Analysiere Expertise & plane Struktur', dur: 4000 },
+  { label: 'Schreibe Einleitung & Inhaltsverzeichnis', dur: 8000 },
+  { label: 'Generiere Kapitel 1 – 3 mit KI', dur: 18000 },
+  { label: 'Generiere Kapitel 4 – 6 & Abschluss', dur: 18000 },
+  { label: 'Erstelle Cover & bereite PDF vor', dur: 6000 }
+];
+
+async function runProgress() {
+  const container = document.getElementById('progress-items');
+  container.innerHTML = '';
+  state.generatedContent = '';
+  state.productImageData = null;
+  // Fire both in parallel, but we'll wait for content before done
+  const contentPromise = generateContent();
+  const imagePromise = generateProductImage();
+
+  for (let i = 0; i < PROG_STEPS.length; i++) {
+    const s = PROG_STEPS[i];
+    const el = document.createElement('div');
+    el.className = 'prog-item';
+    el.innerHTML = `
+      <div class="prog-item-row">
+        <div class="prog-item-label">
+          <svg class="spinner-svg" viewBox="0 0 20 20">
+            <circle cx="10" cy="10" r="7" fill="none" stroke="#E5E7EB" stroke-width="2"/>
+            <path d="M10 3 A7 7 0 0 1 17 10" fill="none" stroke="var(--brand)" stroke-width="2" stroke-linecap="round">
+              <animateTransform attributeName="transform" type="rotate" from="0 10 10" to="360 10 10" dur="0.7s" repeatCount="indefinite"/>
+            </path>
+          </svg>
+          ${s.label}
+        </div>
+        <span class="prog-pct" id="pct-${i}">0%</span>
+      </div>
+      <div class="prog-bar-wrap"><div class="prog-bar-fill" id="bar-${i}" style="width:0%"></div></div>`;
+    container.appendChild(el);
+    await animateBar(i, s.dur);
+    el.querySelector('.spinner-svg').outerHTML = `<span style="font-size:16px;color:#065F46;flex-shrink:0;">✓</span>`;
+  }
+  // Wait for KI content to finish before showing done screen
+  await contentPromise;
+  await imagePromise;
+  setTimeout(showDone, 400);
+}
+
+function animateBar(i, dur) {
+  return new Promise(res => {
+    const start = Date.now();
+    const frame = () => {
+      const pct = Math.min(100, Math.round((Date.now() - start) / dur * 100));
+      const b = document.getElementById('bar-'+i), p = document.getElementById('pct-'+i);
+      if (b) b.style.width = pct + '%';
+      if (p) p.textContent = pct + '%';
+      if (pct < 100) requestAnimationFrame(frame); else res();
+    };
+    requestAnimationFrame(frame);
+  });
+}
+
+function showDone() {
+  const t = TYPES[state.selectedType] || TYPES.ratgeber;
+  document.getElementById('final-title').textContent = state.selectedName;
+  document.getElementById('final-desc').textContent = state.selectedDesc;
+  document.getElementById('cover-title-text').textContent = state.selectedName.substring(0,40);
+  applyProductImage();
+
+  // Save immediately so content is always accessible
+  const entry = {
+    id: Date.now(),
+    name: state.selectedName,
+    desc: state.selectedDesc,
+    type: state.selectedType,
+    typeLabel: t.label,
+    typeIcon: t.icon,
+    date: new Date().toLocaleDateString('de-DE'),
+    content: state.generatedContent,
+    imageBase64: state.productImageBase64 || null
+  };
+  savedProducts.unshift(entry);
+  saveProducts(savedProducts);
+  showStep(3);
+}
+
+function previewCurrentProduct() {
+  // Always load from savedProducts[0] which is the most recent
+  const p = savedProducts[0];
+  const content = (p && p.content) ? p.content : state.generatedContent;
+  document.getElementById('pdf-modal-title').textContent = state.selectedName || 'Vorschau';
+  document.getElementById('pdf-modal-content').innerHTML = content || '<p>Inhalt noch nicht verfuegbar.</p>';
+  document.getElementById('pdf-modal').classList.add('open');
+}
+
+// ── CONTENT GENERATION – Kapitel für Kapitel ──
+async function generateContent() {
+  const t = TYPES[state.selectedType] || TYPES.ratgeber;
+  const title = state.selectedName;
+  const expertise = state.expertise;
+
+  // Helper: one API call with retry
+  async function apiCall(prompt, maxTok) {
+    for (let attempt = 0; attempt < 2; attempt++) {
+      try {
+        const res = await fetch("https://api.anthropic.com/v1/messages", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            model: "claude-sonnet-4-20250514",
+            max_tokens: maxTok,
+            messages: [{ role: "user", content: prompt }]
+          })
+        });
+        const data = await res.json();
+        if (data.error) throw new Error(data.error.message);
+        return data.content.map(c => c.text || '').join('').replace(/```html|```/g, '').trim();
+      } catch(e) {
+        if (attempt === 1) throw e;
+        await new Promise(r => setTimeout(r, 1500));
+      }
+    }
+  }
+
+  const basePrompt = `Du schreibst Teile eines digitalen ${t.label} mit dem Titel "${title}".
+Expertise des Erstellers: "${expertise}".
+Antworte NUR mit HTML-Fragmenten (kein DOCTYPE, kein html/head/body, keine Markdown-Backticks).
+Nutze <h2>, <h3>, <p>, <ul>, <li>, <div class="tpl-box"><strong>Label:</strong> Inhalt</div>.
+Schreibe auf Deutsch. Keine Emojis im Text. Vollstaendige Saetze, echter Inhalt, keine Platzhalter.`;
+
+  let parts = [];
+
+  try {
+    // Part 1: Einleitung + Inhaltsverzeichnis
+    const part1 = await apiCall(`${basePrompt}
+
+Schreibe jetzt: Einleitung (h2, 3 gruendliche Absaetze) und Inhaltsverzeichnis (h2, ul mit 6 Kapiteln).
+Gib dem Inhaltsverzeichnis konkrete, themenspezifische Kapitelnamen passend zu: "${title}" und "${expertise}".`, 1200);
+    parts.push(part1);
+
+    // Part 2-7: Kapitel 1-6 einzeln
+    const chapterTitles = await apiCall(`Gib mir NUR eine JSON-Liste mit 6 Kapiteltiteln fuer ein ${t.label} mit dem Titel "${title}" passend zur Expertise: "${expertise}". Format: ["Titel1","Titel2","Titel3","Titel4","Titel5","Titel6"]. Keine Erklaerung, nur JSON.`, 300);
+    let chapters = [];
+    try { chapters = JSON.parse(chapterTitles.replace(/```json|```/g,'').trim()); } catch(e) {
+      // Topic-aware fallbacks
+      const exp = state.expertise.toLowerCase();
+      if (exp.includes('rezept') || exp.includes('koch') || exp.includes('essen') || exp.includes('fritoes')) {
+        chapters = ['Die Grundlagen der Zubereitung','Die besten Grundrezepte','Proteinreiche Hauptgerichte','Schnelle Beilagen und Snacks','Variationen und Anpassungen','Wochenplanung und Meal Prep'];
+      } else if (exp.includes('fantasy') || exp.includes('schreib') || exp.includes('roman')) {
+        chapters = ['Die Grundlagen des Schreibens','Deine Welt erschaffen','Charaktere entwickeln','Plotstruktur und Spannung','Schreibroutine aufbauen','Ueberarbeiten und Veroeffentlichen'];
+      } else {
+        chapters = ['Die Grundlagen verstehen','Dein persoenlicher Fahrplan','Methoden und Werkzeuge','Haeufige Fehler vermeiden','Fortschritt messen','Naechste Schritte und Wachstum'];
+      }
+    }
+
+    for (let i = 0; i < chapters.length; i++) {
+      const ch = chapters[i];
+      const chText = await apiCall(`${basePrompt}
+
+Schreibe jetzt Kapitel ${i+1} von 6: "${ch}" fuer das ${t.label} "${title}".
+Das Kapitel muss enthalten:
+- <h2>Kapitel ${i+1}: ${ch}</h2>
+- Eine <h3>-Unterueberschrift
+- Mindestens 4 gruendliche <p>-Absaetze mit echtem, spezifischem Inhalt (kein Fuelltext)
+- Eine konkrete Beispiel-Box oder Vorlage: <div class="tpl-box"><strong>Tipp:</strong> ...</div>
+Schreibe ausfuehrlich und wertvoll. Expertenwissen zeigen.`, 1500);
+      parts.push(chText);
+    }
+
+    // Part 3: Abschluss
+    const outro = await apiCall(`${basePrompt}
+
+Schreibe jetzt den Abschluss des ${t.label} "${title}":
+- <h2>Deine naechsten Schritte</h2>
+- 2 motivierende Absaetze
+- Eine Checkliste mit 5 konkreten naechsten Schritten als <ul><li>...</li></ul>
+- Ein abschliessender motivierender Absatz`, 600);
+    parts.push(outro);
+
+    state.generatedContent = parts.join('\n\n');
+
+  } catch(e) {
+    // Topic-aware fallback with all 6 chapters
+    const exp = expertise.toLowerCase();
+    const isRecipe = exp.includes('rezept') || exp.includes('koch') || exp.includes('fritos') || exp.includes('essen') || exp.includes('ernaehr');
+    const isFantasy = exp.includes('fantasy') || exp.includes('schreib') || exp.includes('roman') || exp.includes('buch');
+    const isFitness = exp.includes('fitness') || exp.includes('training') || exp.includes('sport') || exp.includes('abnehm');
+
+    let chaps = [];
+    if (isRecipe) {
+      chaps = [
+        ['Grundlagen der Zubereitung','Die Ausstattung','Bevor du mit dem Kochen beginnst, lohnt es sich, die wichtigsten Grundlagen zu kennen. Die richtige Ausstattung und Technik macht den Unterschied.','Verstehe deine Zutaten: Frische, Qualität und Lagerung beeinflussen das Ergebnis direkt.','Zeitmanagement in der Küche: Vorbereitung spart Zeit. Mise en place – alles bereit haben, bevor du startest.','Kaloriengehalt und Nährwerte: Lerne, wie du proteinreiche Mahlzeiten erkennst und zusammenstellst.','Vorlage: Bereite jeden Abend 5 Minuten dein Mise en place für den nächsten Morgen vor.'],
+        ['Proteinquellen im Überblick','Die besten Eiweißlieferanten','Nicht alle Proteine sind gleich. Hier lernst du, welche Quellen die höchste Bioverfügbarkeit haben und wie du sie kombinierst.','Tierische Proteine: Hähnchen, Eier, Fisch und Quark sind die Klassiker – schnell und vielseitig.','Pflanzliche Alternativen: Hülsenfrüchte, Tofu und Nüsse liefern hochwertiges Eiweiß ohne tierische Produkte.','Proteinbedarf berechnen: Als Faustregel gilt 1,5-2g Eiweiß pro kg Körpergewicht für aktive Menschen.','Tipp: Kombiniere Reis mit Hülsenfrüchten für ein vollständiges Aminosäureprofil.'],
+        ['Schnelle Hauptgerichte','Unter 30 Minuten auf dem Tisch','Hier findest du die Basisrezepte, die du immer wieder anpassen kannst. Jedes Rezept ist auf Schnelligkeit und Proteingehalt optimiert.','Hähnchenpfanne mit Gemüse: In 20 Minuten fertig, über 40g Protein pro Portion.','Thunfisch-Wrap: Das perfekte Schnellgericht für Mittags – kein Kochen nötig.','Rührei mit Spinat und Hüttenkäse: Das proteinreichste Frühstück überhaupt – 5 Minuten Zubereitung.','Rezept-Vorlage: Protein + Gemüse + gesunde Fette = vollständige Mahlzeit in unter 30 Minuten.'],
+        ['Beilagen und Snacks','Perfekte Ergänzungen','Die richtigen Beilagen machen eine Mahlzeit komplett. Hier lernst du, was zu proteinreichen Hauptgerichten passt.','Süßkartoffeln als Beilage: Langsame Kohlenhydrate, die länger satt halten.','Gemüse-Snacks vorbereiten: Karotten, Gurke, Paprika – immer griffbereit im Kühlschrank.','Dips und Soßen: Hummus, Quark-Dip und Avocado machen jeden Snack vollwertiger.','Tipp: Bereite am Wochenende 5 Portionen Beilagen vor, dann bist du die ganze Woche versorgt.'],
+        ['Meal Prep und Wochenplanung','Vorbereitung ist alles','Wer vorausplant, spart Zeit, Geld und Nerven. Meal Prep ist der Schlüssel zu konstant gesunder Ernährung.','Der Sonntags-Plan: 2 Stunden Vorbereitung für 5 Tage gesundes Essen.','Portionierung und Aufbewahrung: Welche Behälter sich eignen und wie lange was hält.','Einkaufsliste nach System: Kaufe einmal pro Woche alles was du brauchst – keine Spontankäufe.','Wochenplan-Vorlage: Mo-Fr Hauptgerichte, Sa-So kreative Reste-Küche.'],
+        ['Variation und Weiterentwicklung','Nie wieder langweilig','Dieselben Rezepte jeden Tag werden schnell langweilig. Hier lernst du, wie du mit wenigen Zutaten immer neue Gerichte zauberst.','Die Basis-Variationen: Ein Rezept, 10 Varianten – durch Gewürze, Soßen und Beilagen.','Saisonale Anpassungen: Was der Markt hergibt, bestimmt den Plan.','Neue Techniken ausprobieren: Marinieren, Schmoren, Dämpfen – erweitere dein Repertoire.','Challenge: Probiere jeden Montag eine neue Proteinquelle oder Zubereitungsart aus.']
+      ];
+    } else if (isFantasy) {
+      chaps = [
+        ['Grundlagen des Schreibens','Dein Schreibwerkzeug','Bevor die erste Seite geschrieben wird, müssen die Grundlagen stimmen. Hier lernst du, was wirklich gute Geschichten ausmacht.','Die drei Säulen: Figuren, Welt und Plot müssen zusammenpassen. Keine Säule darf vernachlässigt werden.','Zeige, nicht erzähle: Das wichtigste Prinzip guten Schreibens – bring den Leser direkt ins Geschehen.','Dein Schreibwerkzeug: Software, Notizbücher, Mindmaps – finde dein System.','Übung: Schreibe täglich 15 Minuten, ohne aufzuhören und ohne zu korrigieren.'],
+        ['Worldbuilding','Deine Welt erschaffen','Eine lebendige Welt ist das Fundament jeder Fantasy-Geschichte. Hier lernst du, wie du eine Welt erschaffst, die der Leser fast berühren kann.','Geographie und Klimazonen: Wo liegen Berge, Flüsse, Städte? Die Geographie beeinflusst Kultur und Politik.','Magie-Systeme: Regeln und Grenzen machen Magie glaubwürdig – je klarer die Regeln, desto spannender.','Geschichte und Mythologie: Was passierte vor deiner Geschichte? Hintergrund gibt Tiefe.','Vorlage: Erstelle eine Karte deiner Welt und fülle sie mit 10 Orten, die jeder einen Namen haben.'],
+        ['Charakterentwicklung','Unvergessliche Figuren','Leser lieben Figuren, keine Plots. Hier lernst du, wie du Charaktere erschaffst, die unter die Haut gehen.','Der innere Konflikt: Jede Hauptfigur braucht einen inneren Kampf – das ist der wahre Motor der Geschichte.','Hintergrundgeschichte: Was hat deine Figur erlebt? Trauma und Erfolg formen die Persönlichkeit.','Nebenfiguren: Jede Nebenfigur braucht eigene Motivationen und Ziele.','Charakter-Steckbrief: Fülle für jede wichtige Figur Name, Wunsch, Angst, Geheimnis aus.'],
+        ['Plotstruktur und Spannung','Geschichten die fesseln','Ein guter Plot hält Leser bis zur letzten Seite. Hier lernst du bewährte Strukturen und wie du Spannung aufbaust.','Die Dreiacktstruktur: Setup, Konfrontation, Auflösung – die Basis aller Geschichten.','Spannung aufbauen: Cliffhanger, Informationslücken, Zeitdruck – die Werkzeuge des Thrillers.','Subplots: Nebenhandlungen bereichern die Geschichte und geben Nebenfiguren Tiefe.','Plot-Vorlage: Schreibe für jedes Kapitel einen Satz: "Am Ende dieses Kapitels hat sich X verändert."'],
+        ['Schreibroutine aufbauen','Täglich schreiben','Das größte Hindernis für Autoren ist nicht Talent, sondern Konsistenz. Hier lernst du, wie du eine unschlagbare Routine aufbaust.','Der ideale Schreibblock: 45-90 Minuten fokussiertes Schreiben, dann Pause. Qualität vor Quantität.','Gegen den Schreibblock: Freewriting, Szenen-Jumping, "Schlechte Version" schreiben.','Wort-Ziele setzen: 500 Wörter täglich = ein fertiger Roman in 6 Monaten.','Routine-Vorlage: Bestimme 3 feste Schreibzeiten pro Woche und halte sie wie Termine.'],
+        ['Überarbeiten und Veröffentlichen','Der letzte Schliff','Der erste Entwurf ist nur der Anfang. Hier lernst du, wie du aus Rohdiamanten echte Edelsteine machst.','Der erste Entwurf: Schreib ihn fertig, ohne zurückzuschauen. Perfektion kommt später.','Überarbeitung in Runden: Erst Story, dann Szenen, dann Sätze, dann Grammatik.','Beta-Leser finden: Ehrliches Feedback ist das wertvollste, was du bekommen kannst.','Checkliste vor der Veröffentlichung: Lektor, Korrektorat, Cover, Beschreibung, Preisfindung.']
+      ];
+    } else {
+      chaps = [
+        ['Die Grundlagen','Das Fundament legen','Jeder Erfolg beginnt mit einem soliden Fundament. Wer die Grundlagen kennt, spart später enorm viel Zeit und vermeidet typische Fehler.','Das Mindset der Experten: Erfolgreiche Menschen denken anders – und das kann man lernen.','Ziele setzen die funktionieren: SMART-Ziele sind gut, aber emotionale Verbindung zum Ziel ist entscheidend.','Ressourcen kennen: Was hast du bereits? Wo musst du investieren?','Übung: Schreibe dein Ziel in einem Satz auf und hänge ihn sichtbar auf.'],
+        ['Dein persönlicher Fahrplan','Strategie entwickeln','Ohne Plan ist jedes Ziel nur ein Wunsch. Hier entwickelst du deinen persönlichen Fahrplan – realistisch, motivierend und umsetzbar.','Analyse des Ist-Zustands: Wo stehst du wirklich? Ehrliche Bestandsaufnahme ohne Selbstkritik.','Meilensteine setzen: Teile dein Ziel in 30-60-90 Tage Abschnitte auf.','Hindernisse antizipieren: Welche Hürden werden kommen? Plane sie ein.','Fahrplan-Vorlage: Erstelle 3 Ziele für die nächsten 90 Tage mit je 3 konkreten Maßnahmen.'],
+        ['Methoden und Werkzeuge','Das Handwerkszeug','Die besten Ergebnisse erzielst du mit den richtigen Werkzeugen und Methoden. Hier lernst du was wirklich funktioniert.','Die 80/20-Regel: 20% der Maßnahmen bringen 80% des Ergebnisses – finde die richtigen 20%.','Systematisches Vorgehen: Checklisten und Prozesse sorgen für Konsistenz.','Digitale Helfer: Die wichtigsten Tools für Produktivität und Organisation im Überblick.','Tipp: Führe ein wöchentliches Review von 15 Minuten ein und frage: Was hat funktioniert?'],
+        ['Häufige Fehler vermeiden','Von anderen lernen','Der schnellste Weg zum Erfolg ist, die Fehler anderer nicht zu wiederholen. Hier lernst du die häufigsten Stolpersteine kennen.','Fehler Nr. 1: Zu viel auf einmal wollen. Fokus schlägt Multitasking in jedem Fall.','Fehler Nr. 2: Kein Feedback einholen. Wer alleine arbeitet, läuft blind.','Fehler Nr. 3: Kein System haben. Motivation ist endlich, Systeme laufen auch wenn sie fehlt.','Reflexion: Welcher dieser Fehler trifft auf dich am meisten zu? Was änderst du konkret?'],
+        ['Fortschritt messen','Was gemessen wird, wird getan','Ohne Kontrolle kein Fortschritt. Hier lernst du, wie du deine Entwicklung sichtbar machst und motiviert bleibst.','KPIs definieren: Welche Zahlen zeigen dir, ob du auf Kurs bist?','Fortschritts-Tracking: Einfache Methoden die du wirklich durchhältst.','Erfolge feiern: Kleine Meilensteine verdienen Anerkennung – das hält die Motivation hoch.','Vorlage: Erstelle ein einfaches Tracking-Sheet mit deinen 3 wichtigsten Kennzahlen.'],
+        ['Nächste Schritte und Wachstum','Langfristig denken','Erfolg ist keine Ziellinie, sondern eine Richtung. Hier lernst du, wie du nachhaltig wächst und das Gelernte langfristig anwendest.','Kontinuierliches Lernen: Die besten Experten hören nie auf zu lernen – baue Lernzeit in deinen Alltag ein.','Community und Netzwerk: Umgib dich mit Menschen, die ähnliche Ziele haben.','Dein nächstes Level: Was kommt nach diesem Guide? Definiere deinen Wachstumspfad.','Abschluss-Challenge: Setze in den nächsten 7 Tagen eine Maßnahme aus jedem Kapitel um.']
+      ];
+    }
+
+    let fallbackParts = [`<h2>Einleitung</h2>
+<p>Willkommen zu "${escH(title)}". Dieser Leitfaden wurde speziell basierend auf deiner Expertise erstellt und gibt dir und deinen Lesern konkrete, sofort umsetzbare Inhalte an die Hand.</p>
+<p>Du wirst in den folgenden sechs Kapiteln Schritt für Schritt durch das Thema geführt – mit Erklärungen, Beispielen und praktischen Vorlagen.</p>
+<p>Nimm dir Zeit für jeden Abschnitt und bearbeite die Übungen aktiv. Wissen ohne Anwendung bleibt Theorie.</p>
+<h2>Inhaltsverzeichnis</h2>
+<ul>${chaps.map((ch,i) => `<li>Kapitel ${i+1}: ${ch[0]}</li>`).join('')}</ul>`];
+
+    chaps.forEach((ch, i) => {
+      fallbackParts.push(`<h2>Kapitel ${i+1}: ${ch[0]}</h2>
+<h3>${ch[1]}</h3>
+<p>${ch[2]}</p>
+<p>${ch[3]}</p>
+<p>${ch[4]}</p>
+<p>${ch[5]}</p>
+<div class="tpl-box"><strong>Aufgabe:</strong> ${ch[6]}</div>`);
+    });
+
+    fallbackParts.push(`<h2>Deine nächsten Schritte</h2>
+<p>Du hast jetzt alle sechs Kapitel durchgearbeitet und verfügst über das Wissen für den nächsten Schritt. Der entscheidende Moment ist jetzt – setze das Gelernte innerhalb der nächsten 48 Stunden um.</p>
+<p>Denk daran: Wissen allein verändert nichts. Erst die konsequente Anwendung bringt die Ergebnisse, die du dir wünschst.</p>
+<ul>
+<li>Lies die wichtigsten Abschnitte noch einmal durch und markiere die 3 wertvollsten Erkenntnisse</li>
+<li>Bearbeite alle Aufgaben und Vorlagen schriftlich – auf Papier oder digital</li>
+<li>Setze innerhalb von 48 Stunden den ersten konkreten Schritt um</li>
+<li>Teile deine Fortschritte mit jemandem aus deinem Umfeld</li>
+<li>Komm in zwei Wochen zurück und überprüfe deinen Fortschritt anhand der Meilensteine</li>
+</ul>
+<p>Der Weg liegt vor dir. Du bist bereit.</p>`);
+
+    state.generatedContent = fallbackParts.join('\n\n');
+  }
+}
+
+// ── IMAGE GENERATION ──
+async function generateProductImage() {  // returns Promise
+  try {
+    document.getElementById('img-gen-status').style.display = 'flex';
+    const prompt = `Professional digital product cover for an e-book titled "${state.selectedName.substring(0,60)}". Clean, modern design, deep purple and indigo gradient background (#1e1b4b to #4338ca), white bold title text, minimal geometric shapes, premium quality, no people, no faces, suitable for online sales. 400x500 pixels.`;
+
+    const res = await fetch("https://api.anthropic.com/v1/messages", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        model: "claude-sonnet-4-20250514", max_tokens: 200,
+        messages: [{ role: "user", content: `Antworte NUR mit einem JSON-Objekt: {"coverStyle": "gradient", "primaryColor": "#hexcode", "accentColor": "#hexcode", "iconEmoji": "ein passendes Emoji für das Thema"} basierend auf diesem Produkt: "${state.selectedName}" mit Expertise: "${state.expertise.substring(0,100)}". Nutze warme, erdige Farbtöne: Braun (#3a2e24 bis #a47148), Gold (#cea764), Grün (#6a9d7c), Terracotta (#d77a61). Kein Lila, kein Blau.` }]
+      })
+    });
+    const data = await res.json();
+    let styleData = { coverStyle: 'gradient', primaryColor: '#3a2e24', accentColor: '#cea764', iconEmoji: '🪶' };
+    try {
+      const text = data.content.map(c => c.text||'').join('').replace(/```json|```/g,'').trim();
+      styleData = JSON.parse(text);
+    } catch(e) {}
+
+    state.productImageData = styleData;
+    document.getElementById('img-gen-status').style.display = 'none';
+  } catch(e) {
+    state.productImageData = { iconEmoji: '🪶', primaryColor: '#3a2e24', accentColor: '#cea764' };
+    document.getElementById('img-gen-status').style.display = 'none';
+  }
+}
+
+function applyProductImage() {
+  const d = state.productImageData || {};
+  const emoji = d.iconEmoji || '📚';
+  const primary = d.primaryColor || '#312E81';
+  const accent = d.accentColor || '#818CF8';
+  const shortTitle = state.selectedName.length > 50 ? state.selectedName.substring(0,47)+'…' : state.selectedName;
+
+  const svgCover = createCoverSVG(shortTitle, emoji, primary, accent);
+  state.productImageBase64 = 'data:image/svg+xml;base64,' + btoa(unescape(encodeURIComponent(svgCover)));
+
+  const img = document.getElementById('product-cover-img');
+  const ph = document.getElementById('product-cover-ph');
+  img.src = state.productImageBase64;
+  img.style.display = 'block';
+  ph.style.display = 'none';
+
+  const spImg = document.getElementById('sp-cover-img');
+  const spPh = document.getElementById('sp-cover-ph');
+  spImg.src = state.productImageBase64;
+  spImg.style.display = 'block';
+  spPh.style.display = 'none';
+}
+
+function createCoverSVG(title, emoji, primary, accent) {
+  const lines = wrapText(title, 16);
+  const lh = 17;
+  const ty = 148 - (lines.length * lh / 2);
+  const t = TYPES[state.selectedType] || TYPES.ratgeber;
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 220 280" width="220" height="280">
+  <defs>
+    <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" style="stop-color:${primary}"/>
+      <stop offset="100%" style="stop-color:${accent}"/>
+    </linearGradient>
+  </defs>
+  <rect width="220" height="280" rx="12" fill="url(#bg)"/>
+  <circle cx="200" cy="50" r="60" fill="rgba(0,0,0,0.15)"/>
+  <circle cx="20" cy="240" r="40" fill="rgba(255,255,255,0.06)"/>
+  <rect x="0" y="0" width="220" height="5" fill="rgba(206,167,100,0.8)"/>
+  <rect x="12" y="12" width="196" height="256" rx="9" fill="none" stroke="rgba(255,255,255,0.1)" stroke-width="1"/>
+  <text x="110" y="80" font-size="44" text-anchor="middle" dominant-baseline="middle">${emoji}</text>
+  <rect x="30" y="104" width="160" height="0.8" fill="rgba(206,167,100,0.5)"/>
+  <text x="110" y="118" font-size="9" text-anchor="middle" fill="rgba(206,167,100,0.85)" font-family="Arial,sans-serif" font-weight="bold" letter-spacing="2">${escH(t.label.toUpperCase())}</text>
+  ${lines.map((line, i) => `<text x="110" y="${ty + i*lh}" font-size="13" font-weight="bold" text-anchor="middle" fill="rgba(255,255,255,0.95)" font-family="Georgia,serif">${escH(line)}</text>`).join('\n')}
+  <rect x="0" y="275" width="220" height="5" fill="rgba(206,167,100,0.6)"/>
+  <text x="110" y="265" font-size="8" text-anchor="middle" fill="rgba(255,255,255,0.35)" font-family="Arial,sans-serif">🪶 Ella Falk Creator Studio</text>
+  </svg>`;
+}
+
+function wrapText(text, maxChars) {
+  const words = text.split(' ');
+  const lines = [];
+  let current = '';
+  for (const w of words) {
+    if ((current + ' ' + w).trim().length <= maxChars) {
+      current = (current + ' ' + w).trim();
+    } else {
+      if (current) lines.push(current);
+      current = w;
+    }
+  }
+  if (current) lines.push(current);
+  return lines.slice(0, 5);
+}
+
+// ── PDF GENERATION ──
+function previewPDF() {
+  document.getElementById('pdf-modal-title').textContent = state.selectedName || 'PDF Vorschau';
+  document.getElementById('pdf-modal-content').innerHTML = state.generatedContent || '<p>Inhalt wird noch geladen…</p>';
+  document.getElementById('pdf-modal').classList.add('open');
+}
+
+function closePdfModal() { document.getElementById('pdf-modal').classList.remove('open'); }
+
+function downloadPDF() {
+  if (!window.jspdf) { showToast('PDF-Bibliothek wird geladen...', 'info'); setTimeout(downloadPDF, 1500); return; }
+  const { jsPDF } = window.jspdf;
+  const doc = new jsPDF({ orientation: 'portrait', unit: 'mm', format: 'a4' });
+  const W = 210, H = 297, ml = 22, mr = 22, mt = 30;
+
+  // Safe text for jsPDF: keep umlauts (they render fine), only strip true emoji/non-latin
+  const safe = (str) => String(str||'')
+    .replace(/[\u{1F300}-\u{1FFFF}]/gu, '')   // remove emoji ranges
+    .replace(/[\u{2600}-\u{26FF}]/gu, '')      // misc symbols
+    .replace(/[\u{2700}-\u{27BF}]/gu, '')      // dingbats
+    .replace(/[^\x00-\xFF\u00C0-\u024F]/g, '') // keep latin extended
+    .replace(/&amp;/g,'&').replace(/&lt;/g,'<').replace(/&gt;/g,'>').replace(/&nbsp;/g,' ')
+    .replace(/–/g,'-').replace(/—/g,'-').replace(/…/g,'...')
+    .replace(/„/g,'"').replace(/"/g,'"').replace(/"/g,'"')
+    .replace(/'/g,"'").replace(/'/g,"'")
+    .trim();
+
+  // Cover background gradient
+  for (let i = 0; i < H; i++) {
+    const r = Math.round(58 + (107-58)*(i/H));
+    const g2 = Math.round(46 + (87-46)*(i/H));
+    const b = Math.round(36 + (72-36)*(i/H));
+    doc.setFillColor(r, g2, b);
+    doc.rect(0, i, W, 1.2, 'F');
+  }
+  // Decorative circles
+  doc.setFillColor(206, 167, 100); doc.circle(W+5, 45, 55, 'F');
+  doc.setFillColor(106, 157, 124); doc.circle(-5, H-35, 42, 'F');
+  doc.setFillColor(58, 46, 36);    doc.circle(W+5, 45, 44, 'F');
+  doc.setFillColor(58, 46, 36);    doc.circle(-5, H-35, 30, 'F');
+  // Gold bars
+  doc.setFillColor(206, 167, 100); doc.rect(0, 0, W, 4, 'F');
+  doc.setFillColor(206, 167, 100); doc.rect(0, H-4, W, 4, 'F');
+  // Header
+  doc.setFontSize(8); doc.setTextColor(206, 167, 100); doc.setFont(undefined, 'bold');
+  doc.text('ELLA FALK  CREATOR STUDIO', W/2, 13, { align: 'center' });
+  doc.setDrawColor(206, 167, 100); doc.setLineWidth(0.3);
+  doc.line(ml+15, 17, W-mr-15, 17);
+  // Type label
+  const t = TYPES[state.selectedType] || TYPES.ratgeber;
+  doc.setFontSize(9); doc.setTextColor(206, 167, 100); doc.setFont(undefined, 'normal');
+  doc.text(safe(t.label).toUpperCase(), W/2, H*0.27, { align: 'center' });
+  // Title
+  doc.setTextColor(250, 241, 224); doc.setFontSize(24); doc.setFont(undefined, 'bold');
+  const tLines = doc.splitTextToSize(safe(state.selectedName || 'Mein Produkt'), W-ml-mr-10);
+  let y = H * 0.33;
+  tLines.forEach(l => { doc.text(l, W/2, y, { align: 'center' }); y += 12; });
+  // Description
+  doc.setFontSize(10); doc.setTextColor(232, 216, 196); doc.setFont(undefined, 'normal');
+  const dLines = doc.splitTextToSize(safe(state.selectedDesc || ''), W-ml-mr-24);
+  y += 5; dLines.forEach(l => { doc.text(l, W/2, y, { align: 'center' }); y += 6.5; });
+  // Footer
+  doc.setFontSize(8); doc.setTextColor(164, 113, 72);
+  doc.text('ellafalk.de', W/2, H-9, { align: 'center' });
+
+  // Parse content blocks
+  const blocks = [];
+  const tmp = document.createElement('div');
+  tmp.innerHTML = state.generatedContent || '';
+  const walk = (node) => {
+    if (!node.tagName) return;
+    const tag = node.tagName.toLowerCase();
+    const txt = safe(node.textContent || '');
+    if (!txt) return;
+    if (tag === 'h2') { blocks.push({ tag: 'h2', txt }); }
+    else if (tag === 'h3') { blocks.push({ tag: 'h3', txt }); }
+    else if (tag === 'p' && txt.length > 3) { blocks.push({ tag: 'p', txt }); }
+    else if (tag === 'li') { blocks.push({ tag: 'li', txt }); }
+    else if (tag === 'div' && node.className && node.className.includes('tpl')) { blocks.push({ tag: 'tpl', txt }); }
+    else if (['ul','ol','div','section'].includes(tag)) { Array.from(node.childNodes).forEach(walk); }
+  };
+  Array.from(tmp.childNodes).forEach(walk);
+
+  // New content page
+  let pageNum = 2;
+  const newPage = () => {
+    doc.addPage();
+    doc.setFillColor(250, 248, 242); doc.rect(0, 0, W, H, 'F');
+    doc.setFillColor(206, 167, 100); doc.rect(0, 0, W, 3, 'F');
+    doc.setFontSize(7.5); doc.setTextColor(164, 113, 72); doc.setFont(undefined, 'normal');
+    doc.text('ELLA FALK  CREATOR STUDIO', W/2, 11, { align: 'center' });
+    doc.setDrawColor(232, 216, 196); doc.setLineWidth(0.25);
+    doc.line(ml, 14.5, W-mr, 14.5);
+    return mt;
+  };
+  const checkPage = (needed) => {
+    if (cy > H - needed) {
+      doc.setFontSize(8); doc.setTextColor(164, 113, 72);
+      doc.text(String(pageNum), W/2, H-8, { align: 'center' });
+      pageNum++;
+      cy = newPage();
+    }
+  };
+
+  let cy = newPage();
+
+  blocks.forEach(({ tag, txt }) => {
+    if (tag === 'h2') {
+      checkPage(32); cy += 4;
+      doc.setFillColor(245, 238, 225);
+      doc.rect(ml-2, cy-6, W-ml-mr+4, 13, 'F');
+      doc.setFontSize(15); doc.setFont(undefined, 'bold'); doc.setTextColor(58, 46, 36);
+      doc.splitTextToSize(txt, W-ml-mr-4).forEach(l => { checkPage(18); doc.text(l, ml, cy); cy += 9; });
+      doc.setDrawColor(206, 167, 100); doc.setLineWidth(0.5);
+      doc.line(ml, cy, W-mr, cy); cy += 6;
+    } else if (tag === 'h3') {
+      checkPage(20); cy += 2;
+      doc.setFontSize(12); doc.setFont(undefined, 'bold'); doc.setTextColor(164, 113, 72);
+      doc.splitTextToSize(txt, W-ml-mr).forEach(l => { checkPage(14); doc.text(l, ml, cy); cy += 7.5; }); cy += 1;
+    } else if (tag === 'li') {
+      doc.setFontSize(10.5); doc.setFont(undefined, 'normal'); doc.setTextColor(90, 72, 56);
+      doc.splitTextToSize('- ' + txt, W-ml-mr-6).forEach(l => { checkPage(10); doc.text(l, ml+3, cy); cy += 6; });
+    } else if (tag === 'tpl') {
+      checkPage(38);
+      const tl = doc.splitTextToSize(txt, W-ml-mr-14);
+      const bH = Math.max(tl.length * 6 + 18, 24);
+      doc.setFillColor(250, 244, 232); doc.rect(ml, cy-3, W-ml-mr, bH, 'F');
+      doc.setDrawColor(206, 167, 100); doc.setLineWidth(1.5); doc.line(ml, cy-3, ml, cy-3+bH);
+      doc.setLineWidth(0.3); doc.setDrawColor(232, 216, 196);
+      doc.rect(ml, cy-3, W-ml-mr, bH);
+      doc.setFontSize(9); doc.setTextColor(164, 113, 72); doc.setFont(undefined, 'bold');
+      doc.text('Tipp / Vorlage:', ml+6, cy+4);
+      doc.setFont(undefined, 'normal'); doc.setTextColor(90, 72, 56);
+      tl.forEach((l, i) => { doc.text(l, ml+6, cy+4+(i+1)*6.2); }); cy += bH + 6;
+    } else {
+      doc.setFontSize(10.5); doc.setFont(undefined, 'normal'); doc.setTextColor(90, 72, 56);
+      doc.splitTextToSize(txt, W-ml-mr).forEach(l => { checkPage(10); doc.text(l, ml, cy); cy += 6.2; }); cy += 3;
+    }
+  });
+  doc.setFontSize(8); doc.setTextColor(164, 113, 72);
+  doc.text(String(pageNum), W/2, H-8, { align: 'center' });
+
+  const fname = safe(state.selectedName || 'Produkt').replace(/[^a-zA-Z0-9 ]/g,'').trim().replace(/\s+/g,'_');
+  doc.save((fname || 'Produkt') + '.pdf');
+  showToast('PDF wurde heruntergeladen!', 'success');
+}
+
+// ── DOCX DOWNLOAD ──
+function downloadDOCX() {
+  const strip = txt => txt.replace(/<[^>]+>/g,' ').replace(/\s+/g,' ').trim();
+  const content = `
+<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<w:document xmlns:wpc="http://schemas.microsoft.com/office/word/2010/wordprocessingCanvas"
+  xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main">
+<w:body>
+<w:p><w:pPr><w:pStyle w:val="Heading1"/></w:pPr><w:r><w:t>${escXML(state.selectedName || 'Mein Produkt')}</w:t></w:r></w:p>
+<w:p><w:r><w:t>${escXML(state.selectedDesc || '')}</w:t></w:r></w:p>
+<w:p><w:r><w:t>${escXML(strip(state.generatedContent || ''))}</w:t></w:r></w:p>
+</w:body></w:document>`;
+  const blob = new Blob([content], { type: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = (state.selectedName || 'Produkt').replace(/[^a-zA-Z0-9\s]/g,'').trim().replace(/\s+/g,'_') + '.docx';
+  a.click();
+  showToast('DOCX wurde heruntergeladen!', 'success');
+}
+
+// ── SALES PAGE ──
+function showSalesPage() {
+  const p = savedProducts[0];
+  const content = (p && p.content) ? p.content : state.generatedContent;
+  document.getElementById('sp-title').textContent = state.selectedName;
+  document.getElementById('sp-desc').textContent = state.selectedDesc;
+  document.getElementById('sp-cover-text').textContent = (state.selectedName||'').substring(0,40);
+  document.getElementById('stripe-product-name').textContent = state.selectedName;
+  document.getElementById('sp-content').innerHTML = content +
+    `<div style="margin-top:28px;padding:24px;background:linear-gradient(135deg,rgba(250,241,224,.8),rgba(244,237,229,.9));border-radius:12px;text-align:center;border:1px solid rgba(206,167,100,.3);">
+      <div style="font-size:32px;font-weight:700;font-family:'Sora',sans-serif;color:var(--brand);margin-bottom:6px;">&euro; 27</div>
+      <div style="font-size:12px;color:var(--muted);margin-bottom:14px;">Einmalige Zahlung &middot; Sofortiger Download</div>
+      <button class="btn btn-primary" onclick="openStripe()" style="margin:0 auto;">Jetzt kaufen &ndash; Sofortiger Download</button>
+    </div>`;
+  if (state.productImageBase64) {
+    document.getElementById('sp-cover-img').src = state.productImageBase64;
+    document.getElementById('sp-cover-img').style.display = 'block';
+    document.getElementById('sp-cover-ph').style.display = 'none';
+  }
+  showStep(4);
+}
+
+function goBack() { showStep(3); }
+
+function copyLink() {
+  const slug = (state.selectedName||'produkt').toLowerCase()
+    .replace(/[äöüÄÖÜß]/g, c => ({'ä':'ae','ö':'oe','ü':'ue','Ä':'Ae','Ö':'Oe','Ü':'Ue','ß':'ss'}[c]||c))
+    .replace(/[^a-z0-9]/g,'-').replace(/-+/g,'-').replace(/^-|-$/g,'').substring(0,40);
+  // Use actual page URL if hosted, otherwise show instructions
+  const base = window.location.hostname === 'localhost' || window.location.protocol === 'file:'
+    ? 'https://ellafalk.de'
+    : window.location.origin;
+  const url = base + '/#shop/' + slug;
+  navigator.clipboard.writeText(url)
+    .then(() => showToast('Link kopiert: ' + url, 'success'))
+    .catch(() => {
+      prompt('Kopiere diesen Link:', url);
+    });
+}
+
+// ── STRIPE ──
+function openStripe() {
+  if (state.user?.email) document.getElementById('buyer-email').value = state.user.email;
+  if (state.user?.name) document.getElementById('buyer-name').value = state.user.name;
+  document.getElementById('stripe-modal').classList.add('open');
+}
+
+function closeStripe() { document.getElementById('stripe-modal').classList.remove('open'); }
+
+async function processPayment() {
+  const email = document.getElementById('buyer-email').value.trim();
+  const name = document.getElementById('buyer-name').value.trim();
+  if (!email || !name) { showToast('Bitte E-Mail und Name eingeben.', 'error'); return; }
+  const btn = document.getElementById('pay-btn-text');
+  btn.textContent = 'Zahlung wird verarbeitet...';
+  await new Promise(r => setTimeout(r, 2200));
+  closeStripe();
+  // Save transaction
+  const transactions = JSON.parse(localStorage.getItem('ef_transactions') || '[]');
+  transactions.unshift({
+    email, name, product: state.selectedName || 'Produkt',
+    amount: 27, date: new Date().toLocaleDateString('de-DE'),
+    timestamp: Date.now(), id: 'TXN-' + Date.now()
+  });
+  localStorage.setItem('ef_transactions', JSON.stringify(transactions));
+  // Save subscriber
+  const subs = JSON.parse(localStorage.getItem('ef_subscribers') || '[]');
+  if (!subs.find(s => s.email === email)) {
+    subs.push({ email, name, date: new Date().toLocaleDateString('de-DE') });
+    localStorage.setItem('ef_subscribers', JSON.stringify(subs));
+  }
+  showToast('Zahlung erfolgreich! Download startet gleich.', 'success');
+  btn.textContent = 'Jetzt bezahlen – 27';
+  setTimeout(() => downloadPDF(), 1000);
+}
+
+// ── UTILS ──
+function escH(s) { return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+function escXML(s) { return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+
+let toastTimer;
+function showToast(msg, type = 'info') {
+  const t = document.getElementById('toast');
+  t.className = 'toast ' + type;
+  t.textContent = msg;
+  void t.offsetWidth;
+  t.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => t.classList.remove('show'), 3500);
+}
+
+function setActiveNav(el) {
+  document.querySelectorAll('.nav-item').forEach(i => i.classList.remove('active'));
+  el.classList.add('active');
+}
+
+function showSavedProducts() {
+  const list = document.getElementById('saved-products-list');
+  savedProducts = loadProducts();
+  if (!savedProducts.length) {
+    list.innerHTML = `<div style="text-align:center;padding:60px 20px;color:var(--muted);">
+      <div style="font-size:48px;margin-bottom:16px;">🪶</div>
+      <p style="font-size:15px;">Noch keine Produkte gespeichert.<br>Erstelle dein erstes digitales Produkt!</p>
+      <button class="btn btn-primary" style="margin-top:20px;" onclick="showStep(0)">Erstes Produkt erstellen</button>
+    </div>`;
+  } else {
+    list.innerHTML = savedProducts.map((p, i) => `
+      <div class="saved-product-card">
+        ${p.imageBase64
+          ? `<img src="${p.imageBase64}" style="width:60px;height:75px;border-radius:8px;object-fit:cover;flex-shrink:0;">`
+          : `<div class="saved-cover-ph" style="background:linear-gradient(135deg,#3a2e24,#cea764);width:60px;height:75px;">${p.typeIcon||'📖'}</div>`}
+        <div style="flex:1;min-width:0;">
+          <div style="font-size:10px;color:var(--brand);font-weight:700;letter-spacing:.05em;text-transform:uppercase;margin-bottom:3px;">${escH(p.typeLabel||'Produkt')} · ${escH(p.date)}</div>
+          <div style="font-size:14px;font-weight:700;color:var(--text);margin-bottom:4px;line-height:1.3;">${escH(p.name)}</div>
+          <div style="font-size:12px;color:var(--muted);line-height:1.4;">${escH(p.desc)}</div>
+        </div>
+        <div style="display:flex;gap:6px;flex-shrink:0;flex-wrap:wrap;align-items:flex-start;">
+          <button class="btn btn-outline" style="font-size:12px;padding:6px 10px;" onclick="previewSaved(${i})">👁 Vorschau</button>
+          <button class="btn btn-outline" style="font-size:12px;padding:6px 10px;" onclick="editProduct(${i})">✏️ Bearbeiten</button>
+          <button class="btn btn-outline" style="font-size:12px;padding:6px 10px;" onclick="loadAndDownloadPDF(${i})">📥 PDF</button>
+          <button class="btn btn-outline" style="font-size:12px;padding:6px 10px;" onclick="loadAndDownloadDOCX(${i})">📝 DOCX</button>
+          <button class="btn btn-outline" style="font-size:12px;padding:6px 10px;color:#b91c1c;border-color:#fca5a5;" onclick="deleteProduct(${i})">🗑</button>
+        </div>
+      </div>`).join('');
+  }
+  showStep(5);
+}
+
+function previewSaved(i) {
+  const p = savedProducts[i];
+  if (!p) return;
+  document.getElementById('pdf-modal-title').textContent = p.name;
+  document.getElementById('pdf-modal-content').innerHTML = p.content || '<p>Kein Inhalt gespeichert.</p>';
+  document.getElementById('pdf-modal').classList.add('open');
+}
+
+let editingIndex = -1;
+function editProduct(i) {
+  const p = savedProducts[i];
+  if (!p) return;
+  editingIndex = i;
+  document.getElementById('edit-title').value = p.name || '';
+  document.getElementById('edit-desc').value = p.desc || '';
+  document.getElementById('edit-content').value = p.content || '';
+  document.getElementById('edit-modal').classList.add('open');
+}
+function closeEditModal() {
+  document.getElementById('edit-modal').classList.remove('open');
+  editingIndex = -1;
+}
+function saveEditModal() {
+  if (editingIndex < 0) return;
+  savedProducts[editingIndex].name = document.getElementById('edit-title').value;
+  savedProducts[editingIndex].desc = document.getElementById('edit-desc').value;
+  savedProducts[editingIndex].content = document.getElementById('edit-content').value;
+  saveProducts(savedProducts);
+  closeEditModal();
+  showSavedProducts();
+  showToast('Produkt gespeichert!', 'success');
+}
+
+// ── LINKS PAGE ──
+function showLinks() {
+  savedProducts = loadProducts();
+  const list = document.getElementById('links-list');
+  if (!savedProducts.length) {
+    list.innerHTML = `<div style="text-align:center;padding:60px 20px;color:var(--muted);">
+      <div style="font-size:40px;margin-bottom:12px;">🔗</div>
+      <p>Erstelle zuerst ein Produkt, dann erscheint hier dein Link.</p>
+      <button class="btn btn-primary" style="margin-top:16px;" onclick="showStep(0)">Produkt erstellen</button>
+    </div>`;
+  } else {
+    list.innerHTML = `
+      <div style="background:#fff;border:1px solid var(--border);border-radius:var(--radius);padding:20px;margin-bottom:16px;">
+        <div style="font-size:13px;font-weight:700;color:var(--muted);margin-bottom:12px;text-transform:uppercase;letter-spacing:.05em;">Deine Produkt-Links</div>
+        ${savedProducts.map((p,i) => {
+          const base = window.location.hostname === 'localhost' || window.location.protocol === 'file:'
+            ? 'https://ellafalk.de'
+            : window.location.origin;
+          const slug = (p.name||'produkt').toLowerCase()
+            .replace(/[äöüÄÖÜß]/g, c => ({'ä':'ae','ö':'oe','ü':'ue','Ä':'Ae','Ö':'Oe','Ü':'Ue','ß':'ss'}[c]||c))
+            .replace(/[^a-z0-9]/g,'-').replace(/-+/g,'-').replace(/^-|-$/g,'').substring(0,40);
+          const url = base + '/#shop/' + slug;
+          return `<div style="display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid var(--border);flex-wrap:wrap;">
+            <div style="flex:1;min-width:200px;">
+              <div style="font-size:13px;font-weight:600;color:var(--text);margin-bottom:2px;">${escH(p.name)}</div>
+              <div style="font-size:11px;color:var(--brand);font-family:monospace;">${url}</div>
+            </div>
+            <button class="btn btn-outline" style="font-size:12px;padding:6px 12px;" onclick="navigator.clipboard.writeText('${url}').then(()=>showToast('Link kopiert!','success'))">🔗 Kopieren</button>
+          </div>`;
+        }).join('')}
+      </div>`;
+  }
+  showStep(7);
+}
+
+// ── EMAIL MARKETING ──
+function showEmailMarketing() {
+  const subs = JSON.parse(localStorage.getItem('ef_subscribers') || '[]');
+  const el = document.getElementById('email-sub-count');
+  if (el) el.textContent = subs.length;
+  showStep(8);
+}
+
+// ── KUNDEN ──
+function showKunden() {
+  const transactions = JSON.parse(localStorage.getItem('ef_transactions') || '[]');
+  const list = document.getElementById('kunden-list');
+  const uniqueCustomers = [...new Map(transactions.map(t => [t.email, t])).values()];
+  if (!uniqueCustomers.length) {
+    list.innerHTML = `<div style="text-align:center;padding:60px 20px;color:var(--muted);">
+      <div style="font-size:40px;margin-bottom:12px;">👥</div>
+      <p>Noch keine Kunden. Sobald jemand kauft, erscheinen sie hier.</p>
+    </div>`;
+  } else {
+    list.innerHTML = `<div style="background:#fff;border:1px solid var(--border);border-radius:var(--radius);overflow:hidden;">
+      <table style="width:100%;border-collapse:collapse;font-size:13px;">
+        <thead><tr style="background:var(--brand-light);">
+          <th style="padding:12px 16px;text-align:left;font-weight:700;color:var(--text);">Name</th>
+          <th style="padding:12px 16px;text-align:left;font-weight:700;color:var(--text);">E-Mail</th>
+          <th style="padding:12px 16px;text-align:left;font-weight:700;color:var(--text);">Produkt</th>
+          <th style="padding:12px 16px;text-align:left;font-weight:700;color:var(--text);">Datum</th>
+        </tr></thead>
+        <tbody>${uniqueCustomers.map((c,i) => `<tr style="border-top:1px solid var(--border);${i%2?'background:var(--brand-light);':''}">
+          <td style="padding:11px 16px;">${escH(c.name||'-')}</td>
+          <td style="padding:11px 16px;">${escH(c.email||'-')}</td>
+          <td style="padding:11px 16px;">${escH(c.product||'-')}</td>
+          <td style="padding:11px 16px;color:var(--muted);">${escH(c.date||'-')}</td>
+        </tr>`).join('')}</tbody>
+      </table>
+    </div>`;
+  }
+  showStep(9);
+}
+
+// ── TRANSAKTIONEN ──
+function showTransaktionen() {
+  const transactions = JSON.parse(localStorage.getItem('ef_transactions') || '[]');
+  const total = transactions.reduce((s,t) => s + (t.amount||0), 0);
+  const now = new Date();
+  const monthly = transactions.filter(t => {
+    const d = new Date(t.timestamp||0);
+    return d.getMonth()===now.getMonth() && d.getFullYear()===now.getFullYear();
+  }).reduce((s,t) => s + (t.amount||0), 0);
+  document.getElementById('total-revenue').textContent = '€ ' + total.toFixed(2);
+  document.getElementById('total-sales').textContent = transactions.length;
+  document.getElementById('monthly-revenue').textContent = '€ ' + monthly.toFixed(2);
+  const list = document.getElementById('transactions-list');
+  if (!transactions.length) {
+    list.innerHTML = `<div style="text-align:center;padding:60px 20px;color:var(--muted);">
+      <div style="font-size:40px;margin-bottom:12px;">💳</div>
+      <p>Noch keine Transaktionen. Deine ersten Verkäufe erscheinen hier.</p>
+    </div>`;
+  } else {
+    list.innerHTML = `<div style="background:#fff;border:1px solid var(--border);border-radius:var(--radius);overflow:hidden;">
+      <table style="width:100%;border-collapse:collapse;font-size:13px;">
+        <thead><tr style="background:var(--brand-light);">
+          <th style="padding:12px 16px;text-align:left;font-weight:700;">Käufer</th>
+          <th style="padding:12px 16px;text-align:left;font-weight:700;">Produkt</th>
+          <th style="padding:12px 16px;text-align:left;font-weight:700;">Betrag</th>
+          <th style="padding:12px 16px;text-align:left;font-weight:700;">Datum</th>
+          <th style="padding:12px 16px;text-align:left;font-weight:700;">Status</th>
+        </tr></thead>
+        <tbody>${transactions.map((t,i) => `<tr style="border-top:1px solid var(--border);${i%2?'background:var(--brand-light);':''}">
+          <td style="padding:11px 16px;">${escH(t.email||'-')}</td>
+          <td style="padding:11px 16px;">${escH(t.product||'-')}</td>
+          <td style="padding:11px 16px;font-weight:700;color:var(--brand);">€ ${(t.amount||0).toFixed(2)}</td>
+          <td style="padding:11px 16px;color:var(--muted);">${escH(t.date||'-')}</td>
+          <td style="padding:11px 16px;"><span style="background:rgba(106,157,124,.15);color:#2d6b4a;font-size:11px;font-weight:700;padding:3px 9px;border-radius:20px;">Bezahlt</span></td>
+        </tr>`).join('')}</tbody>
+      </table>
+    </div>`;
+  }
+  showStep(10);
+}
+
+function loadAndDownloadPDF(i) {
+  const p = savedProducts[i];
+  if (!p) return;
+  state.selectedName = p.name;
+  state.selectedDesc = p.desc;
+  state.selectedType = p.type || 'ratgeber';
+  state.generatedContent = p.content || '';
+  state.productImageBase64 = p.imageBase64 || null;
+  downloadPDF();
+}
+
+function loadAndDownloadDOCX(i) {
+  const p = savedProducts[i];
+  if (!p) return;
+  state.selectedName = p.name;
+  state.selectedDesc = p.desc;
+  state.generatedContent = p.content || '';
+  downloadDOCX();
+}
+
+function deleteProduct(i) {
+  savedProducts.splice(i, 1);
+  saveProducts(savedProducts);
+  showSavedProducts();
+  showToast('Produkt gelöscht.', 'info');
+}
+
+function showLegal(page) {
+  const impressum = `
+  <div class="legal-wrap">
+    <div class="legal-tabs">
+      <div class="legal-tab ${page==='impressum'?'active':''}" onclick="showLegal('impressum')">Impressum</div>
+      <div class="legal-tab ${page==='datenschutz'?'active':''}" onclick="showLegal('datenschutz')">Datenschutzerklärung</div>
+    </div>
+    <h1>Impressum</h1>
+    <div class="legal-sub">Angaben gemäß § 5 TMG</div>
+    <div class="legal-contact">
+      <strong>Ella Falk</strong><br>
+      c/o flexdienst – #11640<br>
+      Kurt-Schumacher-Straße 76<br>
+      67663 Kaiserslautern<br>
+      Deutschland<br><br>
+      <strong>Kontakt:</strong><br>
+      E-Mail: <a href="mailto:kontakt.ellafalk@gmail.com">kontakt.ellafalk@gmail.com</a>
+    </div>
+    <div class="legal-section">
+      <h2>Verantwortlich für den Inhalt</h2>
+      <p>Ella Falk, c/o flexdienst – #11640, Kurt-Schumacher-Straße 76, 67663 Kaiserslautern</p>
+    </div>
+    <div class="legal-section">
+      <h2>Haftung für Inhalte</h2>
+      <p>Als Dienstanbieterin bin ich gemäß § 7 Abs. 1 TMG für eigene Inhalte auf diesen Seiten nach den allgemeinen Gesetzen verantwortlich. Nach §§ 8 bis 10 TMG bin ich als Dienstanbieterin jedoch nicht verpflichtet, übermittelte oder gespeicherte fremde Informationen zu überwachen oder nach Umständen zu forschen, die auf eine rechtswidrige Tätigkeit hinweisen.</p>
+      <p>Verpflichtungen zur Entfernung oder Sperrung der Nutzung von Informationen nach den allgemeinen Gesetzen bleiben hiervon unberührt. Eine diesbezügliche Haftung ist jedoch erst ab dem Zeitpunkt der Kenntnis einer konkreten Rechtsverletzung möglich. Bei Bekanntwerden von entsprechenden Rechtsverletzungen werde ich diese Inhalte umgehend entfernen.</p>
+    </div>
+    <div class="legal-section">
+      <h2>Haftung für Links</h2>
+      <p>Dieses Angebot enthält Links zu externen Webseiten Dritter, auf deren Inhalte ich keinen Einfluss habe. Deshalb kann ich für diese fremden Inhalte auch keine Gewähr übernehmen. Für die Inhalte der verlinkten Seiten ist stets der jeweilige Anbieter oder Betreiber der Seiten verantwortlich.</p>
+    </div>
+    <div class="legal-section">
+      <h2>Urheberrecht</h2>
+      <p>Die durch mich erstellten Inhalte und Werke auf diesen Seiten unterliegen dem deutschen Urheberrecht. Die Vervielfältigung, Bearbeitung, Verbreitung und jede Art der Verwertung außerhalb der Grenzen des Urheberrechtes bedürfen meiner schriftlichen Zustimmung. Downloads und Kopien dieser Seite sind nur für den privaten, nicht kommerziellen Gebrauch gestattet.</p>
+    </div>
+  </div>`;
+
+  const datenschutz = `
+  <div class="legal-wrap">
+    <div class="legal-tabs">
+      <div class="legal-tab ${page==='impressum'?'active':''}" onclick="showLegal('impressum')">Impressum</div>
+      <div class="legal-tab ${page==='datenschutz'?'active':''}" onclick="showLegal('datenschutz')">Datenschutzerklärung</div>
+    </div>
+    <h1>Datenschutzerklärung</h1>
+    <div class="legal-sub">Gemäß DSGVO (EU) 2016/679 · Stand: März 2026</div>
+    <div class="legal-badge">✓ DSGVO-konform</div>
+
+    <div class="legal-section">
+      <h2>Verantwortliche Person</h2>
+      <div class="legal-contact">
+        <strong>Ella Falk</strong><br>
+        c/o flexdienst – #11640, Kurt-Schumacher-Straße 76, 67663 Kaiserslautern<br>
+        E-Mail: <a href="mailto:kontakt.ellafalk@gmail.com">kontakt.ellafalk@gmail.com</a>
+      </div>
+    </div>
+
+    <div class="legal-section">
+      <h2>Grundsätze der Datenverarbeitung</h2>
+      <p>Ich verarbeite personenbezogene Daten nur, soweit dies gesetzlich erlaubt ist oder du als betroffene Person eingewilligt hast. Personenbezogene Daten sind alle Informationen, die sich auf eine identifizierte oder identifizierbare natürliche Person beziehen (Art. 4 Nr. 1 DSGVO).</p>
+    </div>
+
+    <div class="legal-section">
+      <h2>Welche Daten werden verarbeitet?</h2>
+      <div class="legal-box">
+        <p><strong>Bei der Nutzung dieses Tools (lokal im Browser):</strong></p>
+        <ul>
+          <li>Die von dir eingegebene Expertise / Thementext wird an die Anthropic Claude API zur KI-Generierung übertragen.</li>
+          <li>Erstellte Produkte werden ausschließlich lokal in deinem Browser (localStorage) gespeichert – nicht auf einem Server.</li>
+          <li>Es werden keine Cookies gesetzt, die dich persönlich identifizieren.</li>
+        </ul>
+      </div>
+      <div class="legal-box">
+        <p><strong>Bei Kontaktaufnahme per E-Mail:</strong></p>
+        <ul>
+          <li>Name und E-Mail-Adresse zur Bearbeitung deiner Anfrage</li>
+          <li>Rechtsgrundlage: Art. 6 Abs. 1 lit. b DSGVO (Vertragserfüllung) bzw. Art. 6 Abs. 1 lit. f DSGVO (berechtigtes Interesse)</li>
+        </ul>
+      </div>
+      <div class="legal-box">
+        <p><strong>Bei Käufen (Stripe):</strong></p>
+        <ul>
+          <li>Zahlungsdaten werden direkt durch Stripe Inc. verarbeitet. Ich habe keinen Zugriff auf vollständige Zahlungsdaten.</li>
+          <li>Stripe Datenschutz: <a href="https://stripe.com/de/privacy" target="_blank">stripe.com/de/privacy</a></li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="legal-section">
+      <h2>Drittanbieter & Datenübertragung in Drittländer</h2>
+      <div class="legal-box">
+        <p><strong>Anthropic (Claude API):</strong> Eingegebene Texte werden zur KI-Verarbeitung an Anthropic PBC, San Francisco, USA übertragen. Grundlage: Art. 46 DSGVO (Standardvertragsklauseln). Datenschutz: <a href="https://www.anthropic.com/privacy" target="_blank">anthropic.com/privacy</a></p>
+      </div>
+      <div class="legal-box">
+        <p><strong>Google Fonts:</strong> Schriften werden von Google-Servern geladen. Dabei wird deine IP-Adresse an Google LLC, USA übertragen. Grundlage: Art. 6 Abs. 1 lit. f DSGVO.</p>
+      </div>
+    </div>
+
+    <div class="legal-section">
+      <h2>Deine Rechte nach DSGVO</h2>
+      <p>Du hast gemäß DSGVO folgende Rechte gegenüber mir als Verantwortlicher:</p>
+      <ul>
+        <li><strong>Auskunft</strong> (Art. 15 DSGVO): Recht auf Auskunft über deine gespeicherten Daten</li>
+        <li><strong>Berichtigung</strong> (Art. 16 DSGVO): Recht auf Korrektur unrichtiger Daten</li>
+        <li><strong>Löschung</strong> (Art. 17 DSGVO): Recht auf Löschung deiner Daten ("Recht auf Vergessenwerden")</li>
+        <li><strong>Einschränkung</strong> (Art. 18 DSGVO): Recht auf Einschränkung der Verarbeitung</li>
+        <li><strong>Datenübertragbarkeit</strong> (Art. 20 DSGVO): Recht auf Erhalt deiner Daten in maschinenlesbarem Format</li>
+        <li><strong>Widerspruch</strong> (Art. 21 DSGVO): Recht auf Widerspruch gegen die Verarbeitung</li>
+        <li><strong>Widerruf</strong> (Art. 7 Abs. 3 DSGVO): Recht auf Widerruf einer erteilten Einwilligung</li>
+      </ul>
+      <p>Zur Ausübung deiner Rechte wende dich an: <a href="mailto:kontakt.ellafalk@gmail.com">kontakt.ellafalk@gmail.com</a></p>
+    </div>
+
+    <div class="legal-section">
+      <h2>Beschwerderecht bei der Aufsichtsbehörde</h2>
+      <p>Du hast das Recht, dich bei einer Datenschutz-Aufsichtsbehörde zu beschweren. Die zuständige Behörde für Rheinland-Pfalz ist:</p>
+      <div class="legal-box">
+        <p>Der Landesbeauftragte für den Datenschutz und die Informationsfreiheit Rheinland-Pfalz<br>
+        Hintere Bleiche 34, 55116 Mainz<br>
+        <a href="https://www.datenschutz.rlp.de" target="_blank">www.datenschutz.rlp.de</a></p>
+      </div>
+    </div>
+
+    <div class="legal-section">
+      <h2>Datensicherheit</h2>
+      <p>Ich setze technische und organisatorische Maßnahmen ein, um deine Daten gegen Verlust, Zerstörung, Zugriff, Veränderung oder Verbreitung durch unbefugte Personen zu schützen. Die Datenübertragung auf dieser Website erfolgt über HTTPS.</p>
+    </div>
+
+    <div class="legal-section">
+      <h2>Lokale Datenspeicherung (localStorage)</h2>
+      <p>Dieses Tool speichert erstellte Produkte ausschließlich lokal in deinem Browser über die localStorage-Technologie. Diese Daten werden nicht an mich oder Dritte übertragen. Du kannst sie jederzeit über die Browser-Einstellungen löschen.</p>
+    </div>
+  </div>`;
+
+  document.getElementById('legal-content').innerHTML = page === 'impressum' ? impressum : datenschutz;
+  showStep(6);
+}
+
+// ── HASH ROUTING – opens shop page from shared link ──
+function handleHashRoute() {
+  const hash = window.location.hash;
+  if (!hash.startsWith('#shop/')) return;
+  const slug = hash.replace('#shop/', '');
+  const products = loadProducts();
+  if (!products.length) return;
+  // Find matching product by slug
+  const match = products.find(p => {
+    const ps = (p.name||'').toLowerCase()
+      .replace(/[äöüÄÖÜß]/g, c => ({'ä':'ae','ö':'oe','ü':'ue','Ä':'Ae','Ö':'Oe','Ü':'Ue','ß':'ss'}[c]||c))
+      .replace(/[^a-z0-9]/g,'-').replace(/-+/g,'-').replace(/^-|-$/g,'').substring(0,40);
+    return ps === slug;
+  }) || products[0];
+  if (!match) return;
+  // Load product into state and show public sales page
+  state.selectedName = match.name;
+  state.selectedDesc = match.desc;
+  state.selectedType = match.type || 'ratgeber';
+  state.generatedContent = match.content || '';
+  state.productImageBase64 = match.imageBase64 || null;
+  // Show public-facing sales page (no sidebar)
+  document.getElementById('auth-screen').style.display = 'none';
+  document.getElementById('app').style.display = 'block';
+  showSalesPage();
+  // Hide sidebar for public view
+  document.querySelector('.sidebar').style.display = 'none';
+  document.querySelector('.main').style.marginLeft = '0';
+  document.querySelector('.main').style.maxWidth = '860px';
+  document.querySelector('.main').style.margin = '0 auto';
+}
+
+window.addEventListener('load', () => {
+  if (window.location.hash.startsWith('#shop/')) {
+    handleHashRoute();
+  }
+});
+window.addEventListener('hashchange', handleHashRoute);
+
+// Close modals on overlay click
+document.getElementById('pdf-modal').addEventListener('click', e => { if(e.target===e.currentTarget) closePdfModal(); });
+document.getElementById('stripe-modal').addEventListener('click', e => { if(e.target===e.currentTarget) closeStripe(); });
+document.getElementById('edit-modal').addEventListener('click', e => { if(e.target===e.currentTarget) closeEditModal(); });
+</script>
+</body>
+</html>
