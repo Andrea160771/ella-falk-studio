@@ -1,22 +1,25 @@
+```javascript
 /**
  * Netlify Function: generate-product
- * ------------------------------------
- * Empfängt eine Produktanfrage vom Frontend,
- * ruft die Anthropic Claude API auf und gibt
- * title, description und content zurück.
+ * ─────────────────────────────────────────────────────────
+ * Serverseitige KI-Generierung für das Ella Falk Creator Studio.
+ * Strategischer System-Prompt als Kern — keine generischen Ausgaben.
  *
- * Umgebungsvariable erforderlich (in Netlify Dashboard setzen):
+ * Umgebungsvariable (Netlify Dashboard → Environment variables):
  *   ANTHROPIC_API_KEY = sk-ant-...
  */
 
-// Erlaubte CORS-Origins (anpassen falls nötig)
+'use strict';
+
+// ── Konfiguration ──────────────────────────────────────────
+
 const ALLOWED_ORIGINS = [
   'https://ellafalk.de',
   'https://comforting-strudel-4ddefe.netlify.app',
-  'http://localhost:3000', // für lokale Entwicklung
+  'http://localhost:3000',
+  'http://localhost:8888',
 ];
 
-// Produkttypen mit ihren Prompts
 const PRODUCT_TYPES = {
   ratgeber:    'Ratgeber & Guide (Schritt-für-Schritt Anleitung)',
   workbook:    'Workbook mit Übungsblättern und Reflexionsfragen',
@@ -26,215 +29,288 @@ const PRODUCT_TYPES = {
   rezepte:     'Rezepte & Pläne mit konkreten Anleitungen',
 };
 
-/**
- * Einen einzelnen Anthropic API-Call ausführen
- */
-async function callClaude(prompt, maxTokens = 1500) {
-  const apiKey = process.env.ANTHROPIC_API_KEY;
+const TARGET_AUDIENCES = [
+  'kreative Frauen',
+  'Autorinnen',
+  'Content Creator',
+  'Coaches',
+];
 
-  if (!apiKey) {
-    throw new Error('ANTHROPIC_API_KEY ist nicht gesetzt.');
-  }
+// ── Strategischer System-Prompt ────────────────────────────
+
+function buildSystemPrompt(expertise, typeLabel) {
+  return `Du bist ein strategischer Produktentwickler für digitale Inhalte.
+
+Analysiere folgende Expertise:
+"${expertise}"
+
+Ziel: Erstelle ein digitales Produkt als ${typeLabel}, das EXAKT zu dieser Expertise passt.
+
+WICHTIG:
+- Keine generischen Vorschläge
+- Keine falschen Themen (kein Fantasy wenn nicht gewünscht, keine Fitness wenn nicht relevant)
+- Fokus auf reale Zielgruppe und konkreten Nutzen
+- Emotional + klar positioniert
+- Passe alles an diese Zielgruppen an: ${TARGET_AUDIENCES.join(', ')}
+
+Schritt 1 - Erkenne (intern, zeige es NICHT in der Ausgabe):
+- Zielgruppe: Wer hat dieses Problem?
+- Problem: Was ist der konkrete Schmerzpunkt?
+- Transformation: Was ändert sich nach dem Produkt?
+
+Schritt 2 - Alle Inhalte müssen:
+- konkret und themenspezifisch sein (NICHT "Die Grundlagen" oder "Naechste Schritte" als generische Titel)
+- direkt aus der Expertise abgeleitet sein
+- einen echten Mehrwert fuer die Zielgruppe bieten
+- verkaufbar und emotional ansprechend formuliert sein
+
+Ergebnis: Kein Standard-Template, sondern ein echtes, passendes Produkt.`;
+}
+
+// ── Einzige callClaude-Funktion ────────────────────────────
+
+async function callClaude(systemPrompt, userPrompt, maxTokens) {
+  maxTokens = maxTokens || 1500;
+  const apiKey = process.env.ANTHROPIC_API_KEY;
+  if (!apiKey) throw new Error('ANTHROPIC_API_KEY ist nicht gesetzt.');
 
   const response = await fetch('https://api.anthropic.com/v1/messages', {
     method: 'POST',
     headers: {
-      'Content-Type': 'application/json',
-      'x-api-key': apiKey,
+      'Content-Type':      'application/json',
+      'x-api-key':         apiKey,
       'anthropic-version': '2023-06-01',
     },
     body: JSON.stringify({
-      model: 'claude-sonnet-4-20250514',
+      model:      'claude-sonnet-4-20250514',
       max_tokens: maxTokens,
-      messages: [{ role: 'user', content: prompt }],
+      system:     systemPrompt,
+      messages:   [{ role: 'user', content: userPrompt }],
     }),
   });
 
   if (!response.ok) {
-    const error = await response.json().catch(() => ({}));
-    throw new Error(`Anthropic API Fehler ${response.status}: ${error?.error?.message || 'Unbekannter Fehler'}`);
+    const err = await response.json().catch(function() { return {}; });
+    throw new Error('Anthropic API ' + response.status + ': ' + (err && err.error && err.error.message ? err.error.message : 'Unbekannter Fehler'));
   }
 
   const data = await response.json();
-  return data.content.map(c => c.text || '').join('').replace(/```html|```json|```/g, '').trim();
+  return data.content
+    .map(function(c) { return c.text || ''; })
+    .join('')
+    .replace(/```html|```json|```/g, '')
+    .trim();
 }
 
-/**
- * CORS-Header für die Response
- */
+// ── CORS-Header ────────────────────────────────────────────
+
 function corsHeaders(origin) {
-  const allowedOrigin = ALLOWED_ORIGINS.includes(origin) ? origin : ALLOWED_ORIGINS[0];
+  const allowed = ALLOWED_ORIGINS.includes(origin) ? origin : '*';
   return {
-    'Access-Control-Allow-Origin': allowedOrigin,
+    'Access-Control-Allow-Origin':  allowed,
     'Access-Control-Allow-Headers': 'Content-Type',
     'Access-Control-Allow-Methods': 'POST, OPTIONS',
-    'Content-Type': 'application/json',
+    'Content-Type':                 'application/json',
   };
 }
 
-/**
- * Haupt-Handler der Netlify Function
- */
-exports.handler = async (event, context) => {
-  const origin = event.headers?.origin || '';
-  const headers = corsHeaders(origin);
+// ── Themenspezifische Kapitel-Fallbacks ────────────────────
 
-  // Preflight OPTIONS-Request (CORS)
+function fallbackChapters(expertise) {
+  const exp = expertise.toLowerCase();
+  if (exp.includes('rezept') || exp.includes('koch') || exp.includes('essen')) {
+    return ['Grundausstattung & Technik', 'Proteinquellen im Ueberblick', 'Schnelle Hauptgerichte', 'Beilagen & Snacks', 'Meal Prep & Wochenplanung', 'Variationen & Weiterentwicklung'];
+  }
+  if (exp.includes('schreib') || exp.includes('buch') || exp.includes('autor')) {
+    return ['Deine Schreibstimme finden', 'Ideen entwickeln & strukturieren', 'Schreibroutine aufbauen', 'Figuren & Welt erschaffen', 'Ueberarbeiten & Verfeinern', 'Veroeffentlichen & teilen'];
+  }
+  if (exp.includes('content') || exp.includes('social') || exp.includes('reel')) {
+    return ['Content-Strategie entwickeln', 'Deine Nische klar positionieren', 'Formate die konvertieren', 'Storytelling & Hook-Formeln', 'Konsistenz & Batch-Produktion', 'Community aufbauen & monetarisieren'];
+  }
+  return ['Dein Fundament legen', 'Strategie entwickeln', 'Methoden & Werkzeuge', 'Typische Huerden meistern', 'Fortschritt messen', 'Langfristig wachsen'];
+}
+
+// ── Einziger exports.handler ───────────────────────────────
+
+exports.handler = async function(event) {
+  const headers = corsHeaders(event.headers && event.headers.origin ? event.headers.origin : '');
+
+  // Preflight
   if (event.httpMethod === 'OPTIONS') {
-    return { statusCode: 204, headers, body: '' };
+    return { statusCode: 204, headers: headers, body: '' };
   }
 
-  // Nur POST erlaubt
+  // Nur POST
   if (event.httpMethod !== 'POST') {
-    return {
-      statusCode: 405,
-      headers,
-      body: JSON.stringify({ error: 'Methode nicht erlaubt. Nur POST.' }),
-    };
+    return { statusCode: 405, headers: headers, body: JSON.stringify({ error: 'Nur POST erlaubt.' }) };
   }
 
-  // Request-Body parsen
-  let requestData;
+  // Body parsen
+  var req;
   try {
-    requestData = JSON.parse(event.body || '{}');
-  } catch {
-    return {
-      statusCode: 400,
-      headers,
-      body: JSON.stringify({ error: 'Ungültiges JSON im Request-Body.' }),
-    };
+    req = JSON.parse(event.body || '{}');
+  } catch(e) {
+    return { statusCode: 400, headers: headers, body: JSON.stringify({ error: 'Ungueltiges JSON.' }) };
   }
 
-  // Pflichtfelder prüfen
-  const { expertise, productType, selectedTitle } = requestData;
+  var expertise     = req.expertise;
+  var productType   = req.productType;
+  var selectedTitle = req.selectedTitle;
+  var mode          = req.mode;
 
+  // Validierung
   if (!expertise || typeof expertise !== 'string' || expertise.trim().length < 10) {
-    return {
-      statusCode: 400,
-      headers,
-      body: JSON.stringify({ error: 'expertise fehlt oder ist zu kurz (min. 10 Zeichen).' }),
-    };
+    return { statusCode: 400, headers: headers, body: JSON.stringify({ error: 'expertise fehlt oder zu kurz (min. 10 Zeichen).' }) };
   }
-
   if (!productType || !PRODUCT_TYPES[productType]) {
-    return {
-      statusCode: 400,
-      headers,
-      body: JSON.stringify({
-        error: `Ungültiger productType. Erlaubt: ${Object.keys(PRODUCT_TYPES).join(', ')}`,
-      }),
-    };
+    return { statusCode: 400, headers: headers, body: JSON.stringify({
+      error: 'Ungueltiger productType. Erlaubt: ' + Object.keys(PRODUCT_TYPES).join(', '),
+    })};
   }
 
-  const typeLabel = PRODUCT_TYPES[productType];
+  var typeLabel    = PRODUCT_TYPES[productType];
+  var systemPrompt = buildSystemPrompt(expertise.trim(), typeLabel);
 
   try {
-    // ── Schritt 1: Titel generieren (falls kein Titel angegeben) ──
-    let title = selectedTitle?.trim() || null;
-    let description = '';
 
-    if (!title) {
-      const titlesRaw = await callClaude(
-        `Erstelle 4 verkaufsstarke Produkttitel für ein "${typeLabel}" basierend auf: "${expertise}".
-Antworte NUR mit JSON-Array: [{"name":"Titel","desc":"Beschreibung max 20 Wörter"}]`,
-        600
+    // ── MODUS 1: Cover-Daten ──────────────────────────────
+    if (mode === 'cover') {
+      var coverRaw = await callClaude(
+        systemPrompt,
+        'Analysiere dieses Produkt: "' + (selectedTitle || expertise) + '"\n' +
+        'Antworte NUR mit JSON (kein Markdown):\n' +
+        '{"primaryColor":"#hexcode","accentColor":"#hexcode","iconEmoji":"passendes Emoji"}\n' +
+        'Nutze warme, erdige Toene: Braun (#3a2e24 bis #a47148), Gold (#cea764), Gruen (#6a9d7c), Terrakotta (#d77a61).\n' +
+        'Kein Lila, kein Blau. Das Emoji muss direkt zum Thema passen.',
+        200
       );
 
-      let titles = [];
+      var coverData = { primaryColor: '#3a2e24', accentColor: '#cea764', iconEmoji: 'pencil' };
+      try { coverData = JSON.parse(coverRaw); } catch(e) { /* Fallback */ }
+
+      return { statusCode: 200, headers: headers, body: JSON.stringify(coverData) };
+    }
+
+    // ── MODUS 2: Titelvorschlaege ─────────────────────────
+    if (!selectedTitle || !selectedTitle.trim()) {
+      var titlesRaw = await callClaude(
+        systemPrompt,
+        'Erstelle 5 Produkttitel als ' + typeLabel + ' fuer diese Expertise.\n\n' +
+        'Regeln:\n' +
+        '- Jeden Titel DIREKT aus der Expertise ableiten\n' +
+        '- Konkrete Begriffe aus dem Thema (keine Platzhalter)\n' +
+        '- Emotional ansprechend fuer: ' + TARGET_AUDIENCES.join(', ') + '\n' +
+        '- Verkaufsstarke Sprache, klar und spezifisch\n\n' +
+        'Antworte NUR mit JSON-Array (kein Markdown):\n' +
+        '[{"name":"Titel","desc":"Beschreibung max 20 Woerter, konkret zum Thema"}]',
+        800
+      );
+
+      var titles = [];
       try {
-        titles = JSON.parse(titlesRaw);
-      } catch {
-        titles = [{ name: `${typeLabel} Guide`, desc: 'Dein persönlicher Leitfaden.' }];
+        titles = JSON.parse(titlesRaw).slice(0, 5);
+      } catch(e) {
+        titles = [{ name: typeLabel + ': Dein Praxisleitfaden', desc: 'Konkret, umsetzbar, auf deine Expertise zugeschnitten.' }];
       }
 
-      title = titles[0]?.name || `${typeLabel} Guide`;
-      description = titles[0]?.desc || '';
-
-      // Alle Titel zurückgeben für die Auswahl im Frontend
-      return {
-        statusCode: 200,
-        headers,
-        body: JSON.stringify({
-          step: 'select_title',
-          titles,
-        }),
-      };
+      return { statusCode: 200, headers: headers, body: JSON.stringify({ step: 'select_title', titles: titles }) };
     }
 
-    // ── Schritt 2: Vollständigen Inhalt generieren ──
-    const basePrompt = `Du schreibst ein digitales Produkt (${typeLabel}) mit dem Titel "${title}".
-Expertise des Erstellers: "${expertise}".
-Antworte NUR mit HTML-Fragmenten (kein DOCTYPE, kein html/head/body).
-Nutze: <h2>, <h3>, <p>, <ul>, <li>, <div class="tpl-box"><strong>Label:</strong> Inhalt</div>
-Auf Deutsch. Keine Emojis. Vollständige Sätze, echter Inhalt.`;
+    // ── MODUS 3: Vollstaendigen Inhalt generieren ─────────
+    var title = selectedTitle.trim();
 
-    // Kapiteltitel holen
-    const chaptersRaw = await callClaude(
-      `Gib NUR ein JSON-Array mit 6 Kapiteltiteln für "${title}" (${typeLabel}) passend zu: "${expertise}".
-Format: ["Titel1","Titel2","Titel3","Titel4","Titel5","Titel6"]`,
-      300
+    // A: Kapitelstruktur
+    var chaptersRaw = await callClaude(
+      systemPrompt,
+      'Erstelle 6 Kapitel-Titel fuer "' + title + '" als ' + typeLabel + '.\n\n' +
+      'Regeln:\n' +
+      '- DIREKT aus der Expertise und dem Produkttitel abgeleitet\n' +
+      '- Konkrete Themen (nicht "Die Grundlagen" oder "Naechste Schritte")\n' +
+      '- Logische Lernreise von Anfang bis Ende\n' +
+      '- Relevant fuer: ' + TARGET_AUDIENCES.join(', ') + '\n\n' +
+      'Antworte NUR mit JSON-Array:\n' +
+      '["Kapiteltitel 1","Kapiteltitel 2","Kapiteltitel 3","Kapiteltitel 4","Kapiteltitel 5","Kapiteltitel 6"]',
+      400
     );
 
-    let chapters = [];
+    var chapters = [];
     try {
-      chapters = JSON.parse(chaptersRaw);
-    } catch {
-      chapters = [
-        'Die Grundlagen', 'Dein Fahrplan', 'Methoden & Tools',
-        'Fehler vermeiden', 'Fortschritt messen', 'Nächste Schritte',
-      ];
+      chapters = JSON.parse(chaptersRaw).slice(0, 6);
+    } catch(e) {
+      chapters = fallbackChapters(expertise);
     }
 
-    // Einleitung + Inhaltsverzeichnis
-    const intro = await callClaude(
-      `${basePrompt}\n\nSchreibe: Einleitung (h2, 3 Absätze) und Inhaltsverzeichnis (h2, ul mit diesen 6 Kapiteln: ${chapters.join(', ')}).`,
+    // B: Einleitung + Inhaltsverzeichnis
+    var intro = await callClaude(
+      systemPrompt,
+      'Schreibe fuer "' + title + '" (' + typeLabel + '):\n\n' +
+      '<h2>Einleitung</h2> - 3 Absaetze die:\n' +
+      '- Die Zielgruppe direkt ansprechen\n' +
+      '- Das konkrete Problem benennen\n' +
+      '- Die Transformation versprechen und motivieren\n\n' +
+      '<h2>Inhaltsverzeichnis</h2> als <ul> mit diesen 6 Kapiteln:\n' +
+      chapters.map(function(ch, i) { return 'Kapitel ' + (i+1) + ': ' + ch; }).join('\n') + '\n\n' +
+      'Nur HTML-Fragmente. Keine Emojis. Auf Deutsch.',
       1200
     );
 
-    // Kapitel 1-6 parallel generieren (schneller)
-    const chapterPromises = chapters.map((ch, i) =>
-      callClaude(
-        `${basePrompt}\n\nSchreibe Kapitel ${i + 1}: "${ch}".
-Enthalte: <h2>Kapitel ${i + 1}: ${ch}</h2>, eine <h3>-Unterüberschrift, mindestens 4 <p>-Absätze mit echtem Inhalt, eine <div class="tpl-box">.`,
-        1500
-      )
+    // C: 6 Kapitel parallel
+    var chapterContents = await Promise.all(
+      chapters.map(function(ch, i) {
+        return callClaude(
+          systemPrompt,
+          'Schreibe Kapitel ' + (i+1) + ' fuer "' + title + '": "' + ch + '"\n\n' +
+          'Enthalte:\n' +
+          '- <h2>Kapitel ' + (i+1) + ': ' + ch + '</h2>\n' +
+          '- Eine <h3>-Unterueberschrift mit konkretem Aspekt\n' +
+          '- Mindestens 4 <p>-Absaetze mit echtem, themenspezifischem Inhalt\n' +
+          '- Konkrete Beispiele aus der Expertise\n' +
+          '- <div class="tpl-box"><strong>Aufgabe:</strong> konkrete Handlung fuer die Leserin</div>\n\n' +
+          'Fuer Zielgruppe: ' + TARGET_AUDIENCES.join(', ') + '\n' +
+          'Nur HTML-Fragmente. Keine Emojis. Auf Deutsch.',
+          1500
+        );
+      })
     );
 
-    const chapterContents = await Promise.all(chapterPromises);
-
-    // Abschluss
-    const outro = await callClaude(
-      `${basePrompt}\n\nSchreibe den Abschluss: <h2>Deine nächsten Schritte</h2>, 2 Absätze, Checkliste mit 5 Punkten.`,
+    // D: Abschluss
+    var outro = await callClaude(
+      systemPrompt,
+      'Schreibe den Abschluss fuer "' + title + '":\n' +
+      '- <h2>Deine naechsten Schritte</h2>\n' +
+      '- 2 motivierende Absaetze zur konkreten Umsetzung\n' +
+      '- <ul> mit 5 spezifischen naechsten Schritten aus dem Thema\n' +
+      '- Ein abschliessender Satz der die Transformation bestaetigt\n\n' +
+      'Nur HTML-Fragmente. Keine Emojis. Auf Deutsch.',
       600
     );
 
-    // Alles zusammenführen
-    const fullContent = [intro, ...chapterContents, outro].join('\n\n');
+    // Zusammenfuehren
+    var fullContent = [intro].concat(chapterContents).concat([outro]).join('\n\n');
 
-    // Erfolgreiche Antwort
     return {
       statusCode: 200,
-      headers,
+      headers:    headers,
       body: JSON.stringify({
-        step: 'complete',
-        title,
-        description: description || `${typeLabel} basierend auf deiner Expertise.`,
-        content: fullContent,
-        productType,
-        chapters,
+        step:        'complete',
+        title:       title,
+        description: typeLabel + ' fuer ' + TARGET_AUDIENCES[0] + ' basierend auf deiner Expertise.',
+        content:     fullContent,
+        productType: productType,
+        chapters:    chapters,
       }),
     };
 
-  } catch (error) {
+  } catch(error) {
     console.error('generate-product Fehler:', error.message);
-
     return {
       statusCode: 500,
-      headers,
+      headers:    headers,
       body: JSON.stringify({
-        error: 'Interner Serverfehler bei der Produktgenerierung.',
+        error:   'Serverfehler bei der Produktgenerierung.',
         details: error.message,
       }),
     };
   }
 };
+```
